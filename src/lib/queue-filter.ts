@@ -34,6 +34,7 @@ export const queueFilterLabels = {
   "review-approved": "Approved open PRs",
   "review-changes-requested": "Open PRs with changes requested",
   "review-required": "Open PRs awaiting review",
+  "priority-expedited": "Expedited priority open PRs",
   "priority-fast-track": "Fast-track priority open PRs",
   "priority-standard": "Standard priority open PRs",
   "priority-best-effort": "Best-effort priority open PRs",
@@ -85,6 +86,7 @@ export function matchesQueueFilter(
     case "review-approved": return pr.reviewDecision === "approved";
     case "review-changes-requested": return pr.reviewDecision === "changes_requested";
     case "review-required": return pr.reviewDecision === "review_required" || pr.reviewDecision === "none";
+    case "priority-expedited": return pr.priority === "expedited";
     case "priority-fast-track": return pr.priority === "fast-track";
     case "priority-standard": return pr.priority === "standard";
     case "priority-best-effort": return pr.priority === "best-effort";

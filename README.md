@@ -52,14 +52,17 @@ client-side.
 - **Queue overview** stat cards: open PR count, priority tier, average age, assignment coverage,
   community vs. Rapid7 authorship, module vs. non-module change scope, CI status, review status,
   and inferred target testing environment — each clickable to filter the table below.
-- **Priority tier**: every open PR is automatically classified into one of three published tiers,
+- **Priority tier**: every open PR is automatically classified into one of four published tiers,
   derived from module file paths, PR description text, CVE/KEV enrichment, and the
   testing-environment classification below — not a label a maintainer sets for this purpose
   specifically, though an existing "ETR" (Emerging Threat Response) triage label is treated as an
-  explicit fast-track signal when present. **Fast-track (target: ~2 weeks)** covers an ETR label,
-  KEV/in-the-wild CVEs, Linux local-privilege-escalation modules, evasion-engine work, and
-  core-library improvements. **Standard (target: ~4–6 weeks)** covers
-  general new modules, protocol work, and most exploits. **Best-effort (no committed date)**
+  explicit expedited signal when present. **Expedited (target: ~2 weeks)** covers an ETR label or
+  a KEV/in-the-wild CVE — PRs tied to a vulnerability actively exploited right now. **Fast-track
+  (target: ~2 weeks)** covers Linux local-privilege-escalation modules, evasion-engine work, and
+  core-library improvements — high blast-radius structural risk, not necessarily under active
+  exploitation. Expedited and fast-track share the same ~2 week target deliberately: the two tiers
+  differ by *why* a PR is urgent, not by a different deadline. **Standard (target: ~4–6 weeks)**
+  covers general new modules, protocol work, and most exploits. **Best-effort (no committed date)**
   covers low-priority/niche targets (e.g. WordPress-plugin modules, legacy platforms) and is
   reviewed as capacity allows. The best-effort tier is deliberately published without an SLA date
   rather than a discouraging fixed number like "3 months": several of the project's strongest

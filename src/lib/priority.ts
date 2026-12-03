@@ -1,7 +1,12 @@
 import type { Label, PriorityTier, VulnerabilityRef } from "./types";
 import { moduleId } from "./pull-requests";
 
+// Single source of truth for tier order — every other file that needs all tiers (badge tooltips,
+// stat cards, URL filter validation) derives from this instead of re-declaring its own array.
+export const PRIORITY_TIER_ORDER: PriorityTier[] = ["expedited", "fast-track", "standard", "best-effort"];
+
 export const priorityTierLabels: Record<PriorityTier, string> = {
+  expedited: "Expedited",
   "fast-track": "Fast-track",
   standard: "Standard",
   "best-effort": "Best-effort",
@@ -12,18 +17,24 @@ export const priorityTierLabels: Record<PriorityTier, string> = {
 // contributors started on exactly this kind of module. "No committed date" is intentional
 // copy, not a placeholder.
 export const priorityTierSla: Record<PriorityTier, string> = {
+  // Deliberately the same target as fast-track: expedited PRs aren't under a tighter deadline,
+  // they're flagged by a different kind of evidence (active exploitation, not blast radius).
+  expedited: "Target: ~2 weeks",
   "fast-track": "Target: ~2 weeks",
   standard: "Target: ~4–6 weeks",
   "best-effort": "No committed date — reviewed as capacity allows",
 };
 
 export const priorityTierDescriptions: Record<PriorityTier, string> = {
-  "fast-track": "An ETR label, KEV/in-the-wild CVEs, Linux LPEs, evasion-engine work, or core-library improvements.",
+  expedited: "An ETR label or a CVE listed in CISA's Known Exploited Vulnerabilities (KEV) catalog — actively exploited in the wild.",
+  "fast-track": "Linux local privilege escalation, evasion-engine work, or core-library improvements.",
   standard: "General new modules, protocol work, and most exploits.",
   "best-effort": "Low-priority/niche targets, e.g. WordPress-plugin modules or legacy platforms.",
 };
 
-export const PRIORITY_RANK: Record<PriorityTier, number> = { "fast-track": 0, standard: 1, "best-effort": 2 };
+export const PRIORITY_RANK: Record<PriorityTier, number> = Object.fromEntries(
+  PRIORITY_TIER_ORDER.map((tier, index) => [tier, index])
+) as Record<PriorityTier, number>;
 
 // First-pass heuristics, expected to need tuning against real module-path conventions as they're
 // observed in practice — kept as named, exported lists so a follow-up pass can edit them directly.
@@ -44,9 +55,10 @@ const ETR_LABEL = "etr";
 
 /**
  * Classifies the PR's published priority tier from its GitHub labels, module paths, description
- * text, and CVE/KEV enrichment. Fast-track evidence is checked first and wins over best-effort
- * evidence (e.g. a WordPress module that's also KEV-listed is fast-track), mirroring
- * classifyTestingEnvironment's evidence-first shape in testing-environment.ts.
+ * text, and CVE/KEV enrichment. Evidence is checked in rank order — expedited, then fast-track,
+ * then best-effort — and the first match wins (e.g. a WordPress module that's also KEV-listed is
+ * expedited, not best-effort), mirroring classifyTestingEnvironment's evidence-first shape in
+ * testing-environment.ts.
  */
 export function classifyPriority(
   filePaths: string[] | null,
@@ -58,10 +70,10 @@ export function classifyPriority(
   const moduleIds = paths.map(moduleId).filter((id): id is string => id !== null);
 
   if (labels.some((label) => label.name.toLowerCase() === ETR_LABEL)) {
-    return { priority: "fast-track", priorityReason: "Labeled ETR (Rapid7's Emerging Threat Response triage)." };
+    return { priority: "expedited", priorityReason: "Labeled ETR (Rapid7's Emerging Threat Response triage)." };
   }
   if (vulnRefs.some((ref) => ref.knownExploited === true)) {
-    return { priority: "fast-track", priorityReason: "References a CVE listed in CISA's Known Exploited Vulnerabilities (KEV) catalog." };
+    return { priority: "expedited", priorityReason: "References a CVE listed in CISA's Known Exploited Vulnerabilities (KEV) catalog." };
   }
   if (moduleIds.some((id) => /^exploits\/linux\/local\//.test(id))) {
     return { priority: "fast-track", priorityReason: "Adds or changes a Linux local privilege escalation module." };
@@ -82,6 +94,6 @@ export function classifyPriority(
 
   return {
     priority: "standard",
-    priorityReason: "No fast-track or best-effort signals found (KEV status, Linux LPE, evasion, core-library, or niche-target evidence).",
+    priorityReason: "No expedited, fast-track, or best-effort signals found (ETR label, KEV status, Linux LPE, evasion, core-library, or niche-target evidence).",
   };
 }

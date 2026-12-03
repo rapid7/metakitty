@@ -45,14 +45,16 @@ export function ReviewBadge({ decision }: { decision: ReviewDecision }) {
 // These are rendered on the page's normal background (the Badge itself), so ordinary
 // light/dark-aware semantic colors are safe here.
 const PRIORITY_CLASSES: Record<PriorityTier, string> = {
-  "fast-track": "border-red-500/50 text-red-600 dark:text-red-400",
+  expedited: "border-red-500/50 text-red-600 dark:text-red-400",
+  "fast-track": "border-amber-500/50 text-amber-600 dark:text-amber-400",
   standard: "border-blue-500/50 text-blue-600 dark:text-blue-400",
   "best-effort": "border-border text-muted-foreground",
 };
 // Solid dots (rather than colored text) carry tier identity in the tooltip below, so they stay
 // visibly distinct from the surrounding bg-popover card regardless of theme.
 const PRIORITY_DOT_CLASSES: Record<PriorityTier, string> = {
-  "fast-track": "bg-red-500",
+  expedited: "bg-red-500",
+  "fast-track": "bg-amber-500",
   standard: "bg-blue-500",
   "best-effort": "bg-muted-foreground/60",
 };

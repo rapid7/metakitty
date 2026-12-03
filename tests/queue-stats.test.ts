@@ -11,20 +11,21 @@ describe("getQueueStats", () => {
         pr({ number: 1, author: "alice", modules: ["exploits/windows/a"], ciStatus: "passing", reviewDecision: "approved", testingEnv: "windows", priority: "fast-track" }),
         pr({ number: 2, author: "bob-r7", assignees: [{ login: "bob-r7", avatarUrl: null }], ciStatus: "failing", reviewDecision: "changes_requested", testingEnv: "linux", createdAt: "2026-09-24T12:00:00Z", priority: "standard" }),
         pr({ number: 3, author: "carol", testingEnv: "unknown", priority: "best-effort" }),
+        pr({ number: 4, author: "dave", testingEnv: "macos", priority: "expedited" }),
       ],
       now
     );
-    expect(stats.total).toBe(3);
-    expect(stats.authors).toBe(3);
+    expect(stats.total).toBe(4);
+    expect(stats.authors).toBe(4);
     expect(stats.rapid7).toBe(1);
-    expect(stats.community).toBe(2);
-    expect(stats.unassigned).toBe(2);
+    expect(stats.community).toBe(3);
+    expect(stats.unassigned).toBe(3);
     expect(stats.research).toBe(1);
-    expect(stats.engineering).toBe(2);
-    expect(stats.testing).toMatchObject({ windows: 1, linux: 1, unknown: 1 });
-    expect(stats.ci).toMatchObject({ passing: 1, failing: 1, pending: 0, unknown: 1 });
-    expect(stats.review).toMatchObject({ approved: 1, changes_requested: 1, review_required: 0, none: 1 });
-    expect(stats.priority).toMatchObject({ "fast-track": 1, standard: 1, "best-effort": 1 });
+    expect(stats.engineering).toBe(3);
+    expect(stats.testing).toMatchObject({ windows: 1, linux: 1, unknown: 1, macos: 1 });
+    expect(stats.ci).toMatchObject({ passing: 1, failing: 1, pending: 0, unknown: 2 });
+    expect(stats.review).toMatchObject({ approved: 1, changes_requested: 1, review_required: 0, none: 2 });
+    expect(stats.priority).toMatchObject({ expedited: 1, "fast-track": 1, standard: 1, "best-effort": 1 });
     expect(stats.olderThan30Days).toBe(1);
   });
 
@@ -50,16 +51,18 @@ describe("getPriorityAverageAges", () => {
         pr({ number: 2, priority: "fast-track", createdAt: "2026-10-10T12:00:00Z" }), // 14 days old
         pr({ number: 3, priority: "standard", createdAt: "2026-09-24T12:00:00Z" }), // 30 days old
         pr({ number: 4, priority: "fast-track", createdAt: "invalid" }),
+        pr({ number: 5, priority: "expedited", createdAt: "2026-10-22T12:00:00Z" }), // 2 days old
       ],
       now
     );
+    expect(ages.expedited).toBe(2);
     expect(ages["fast-track"]).toBe(9);
     expect(ages.standard).toBe(30);
     expect(ages["best-effort"]).toBeNull();
   });
 
   it("returns null for every tier on an empty queue", () => {
-    expect(getPriorityAverageAges([], now)).toEqual({ "fast-track": null, standard: null, "best-effort": null });
+    expect(getPriorityAverageAges([], now)).toEqual({ expedited: null, "fast-track": null, standard: null, "best-effort": null });
   });
 });
 
@@ -108,11 +111,27 @@ describe("getPriorityHistogram", () => {
         pr({ createdAt: "2026-01-01T00:30:00+01:00", priority: "standard" }),
         pr({ createdAt: "2026-02-01T00:00:00Z", priority: "best-effort" }),
         pr({ createdAt: "invalid", priority: "fast-track" }),
+        pr({ createdAt: "2025-12-15T00:00:00Z", priority: "expedited" }),
       ])
     ).toEqual([
-      { start: "2025-12-01T00:00:00.000Z", end: "2026-01-01T00:00:00.000Z", count: 2, byTier: { "fast-track": 1, standard: 1, "best-effort": 0 } },
-      { start: "2026-01-01T00:00:00.000Z", end: "2026-02-01T00:00:00.000Z", count: 0, byTier: { "fast-track": 0, standard: 0, "best-effort": 0 } },
-      { start: "2026-02-01T00:00:00.000Z", end: "2026-03-01T00:00:00.000Z", count: 1, byTier: { "fast-track": 0, standard: 0, "best-effort": 1 } },
+      {
+        start: "2025-12-01T00:00:00.000Z",
+        end: "2026-01-01T00:00:00.000Z",
+        count: 3,
+        byTier: { expedited: 1, "fast-track": 1, standard: 1, "best-effort": 0 },
+      },
+      {
+        start: "2026-01-01T00:00:00.000Z",
+        end: "2026-02-01T00:00:00.000Z",
+        count: 0,
+        byTier: { expedited: 0, "fast-track": 0, standard: 0, "best-effort": 0 },
+      },
+      {
+        start: "2026-02-01T00:00:00.000Z",
+        end: "2026-03-01T00:00:00.000Z",
+        count: 1,
+        byTier: { expedited: 0, "fast-track": 0, standard: 0, "best-effort": 1 },
+      },
     ]);
     expect(getPriorityHistogram([])).toEqual([]);
   });

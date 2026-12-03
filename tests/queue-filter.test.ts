@@ -47,6 +47,8 @@ it("matches review decision filters, treating review-required and none alike", (
 });
 
 it("matches priority-tier filters", () => {
+  expect(matchesQueueFilter(pr({ priority: "expedited" }), "priority-expedited")).toBe(true);
+  expect(matchesQueueFilter(pr({ priority: "fast-track" }), "priority-expedited")).toBe(false);
   expect(matchesQueueFilter(pr({ priority: "fast-track" }), "priority-fast-track")).toBe(true);
   expect(matchesQueueFilter(pr({ priority: "standard" }), "priority-fast-track")).toBe(false);
   expect(matchesQueueFilter(pr({ priority: "standard" }), "priority-standard")).toBe(true);
