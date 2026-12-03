@@ -10,6 +10,7 @@ const defaults: UrlFilterState = {
   scopeFilter: "all",
   ciFilter: "all",
   reviewFilter: "all",
+  priorityFilter: "all",
   labelFilter: "all",
   search: "",
   sortField: "createdAt",
@@ -35,6 +36,7 @@ it("round-trips a full selection of filters, sort, and search through the URL", 
     scopeFilter: "research",
     ciFilter: "failing",
     reviewFilter: "changes_requested",
+    priorityFilter: "fast-track",
     labelFilter: "bug",
     search: "widget rce",
     openDialog: null,
@@ -55,8 +57,23 @@ it("round-trips a creation-date histogram selection, including affiliation", () 
   expect(readUrlFilterState(`?${params.toString()}`)).toEqual(state);
 });
 
+it("round-trips a creation-date histogram selection combined with a priority tier", () => {
+  const state: UrlFilterState = {
+    ...defaults,
+    queueFilter: "created",
+    creationInterval: { start: "2026-01-01T00:00:00.000Z", end: "2026-02-01T00:00:00.000Z", label: "Jan 2026", priority: "fast-track" },
+  };
+  const params = writeUrlFilterState(state);
+  expect(readUrlFilterState(`?${params.toString()}`)).toEqual(state);
+});
+
+it("ignores an unrecognized tier in a creation-date interval", () => {
+  const state = readUrlFilterState("?filter=created&start=2026-01-01T00:00:00.000Z&end=2026-02-01T00:00:00.000Z&tier=bogus");
+  expect(state.creationInterval?.priority).toBeUndefined();
+});
+
 it("falls back to defaults for unrecognized or malicious query values", () => {
-  const state = readUrlFilterState("?filter=<script>&env=bogus&scope=bogus&ci=bogus&review=bogus&sort=bogus&dir=bogus");
+  const state = readUrlFilterState("?filter=<script>&env=bogus&scope=bogus&ci=bogus&review=bogus&priority=bogus&sort=bogus&dir=bogus");
   expect(state).toEqual(defaults);
 });
 

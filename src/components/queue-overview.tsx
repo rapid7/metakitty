@@ -3,17 +3,32 @@
 import { type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { getAgeHistogram, getAssignmentCreationHistogram, getAssignmentStats, getCreationHistogram, getQueueStats } from "@/lib/queue-stats";
+import { getAgeHistogram, getAssignmentCreationHistogram, getAssignmentStats, getCreationHistogram, getPriorityAverageAges, getPriorityHistogram, getQueueStats } from "@/lib/queue-stats";
 import { nonModuleDescription, queueFilterLabels, type AgeInterval, type CreationInterval, type QueueFilter } from "@/lib/queue-filter";
 import type { QueueDialogId } from "@/lib/dashboard-filters";
 import { testingEnvironmentLabels } from "@/lib/testing-environment";
-import type { PullRequest } from "@/lib/types";
+import { priorityTierDescriptions, priorityTierLabels, priorityTierSla } from "@/lib/priority";
+import type { PriorityTier, PullRequest } from "@/lib/types";
 
 interface Segment {
   filter: QueueFilter;
   label: string;
   count: number;
   color: string;
+}
+
+// Shared with the "Priority" card's proportion bar below and its histogram dialog, so the same
+// tier always renders in the same color everywhere on the page.
+const PRIORITY_TIERS_IN_ORDER: PriorityTier[] = ["fast-track", "standard", "best-effort"];
+const PRIORITY_BAR_COLORS: Record<PriorityTier, string> = {
+  "fast-track": "bg-red-500",
+  standard: "bg-blue-500",
+  "best-effort": "bg-muted-foreground/40",
+};
+
+/** Matches the "~N weeks" phrasing of priorityTierSla, so the current figure reads next to its target. */
+function formatCurrentAverageAge(ageDays: number | null): string {
+  return ageDays === null ? "Current: no open PRs in this tier yet" : `Current: ~${(ageDays / 7).toFixed(1)} weeks average age`;
 }
 
 export function QueueOverview({
@@ -37,6 +52,7 @@ export function QueueOverview({
   const ageHistogramOpen = openDialog === "age-histogram";
   const byAssigneeOpen = openDialog === "by-assignee";
   const assignmentHistogramOpen = openDialog === "assignment-histogram";
+  const priorityHistogramOpen = openDialog === "priority-histogram";
   const stats = getQueueStats(pullRequests);
   const assignments = getAssignmentStats(pullRequests);
   const oldestCreatedAt = Math.min(...pullRequests.map((pr) => Date.parse(pr.createdAt)).filter(Number.isFinite));
@@ -70,6 +86,9 @@ export function QueueOverview({
 
   const bars: Record<string, Segment[]> = {
     "Open PRs": [segment("community", "Community", stats.community), segment("rapid7", "Rapid7", stats.rapid7, "bg-sky-500")],
+    Priority: PRIORITY_TIERS_IN_ORDER.map((tier) =>
+      segment(`priority-${tier}` as QueueFilter, priorityTierLabels[tier], stats.priority[tier], PRIORITY_BAR_COLORS[tier])
+    ),
     "Average age": [segment("younger", "Under 30 days", youngerCount), segment("aged", "30+ days", stats.olderThan30Days, "bg-amber-500")],
     Assignments: [segment("assigned", "Assigned", assignments.assigned), segment("unassigned", "Unassigned", assignments.unassigned, "bg-muted-foreground/40")],
     "Change scope": [segment("research", "Module changes", stats.research, "bg-teal-500"), segment("engineering", "Non-module changes", stats.engineering, "bg-violet-500")],
@@ -100,6 +119,12 @@ export function QueueOverview({
     </button>
   );
 
+  const priorityHistogramTrigger = (
+    <button type="button" onClick={() => onOpenDialogChange("priority-histogram")} className="rounded-sm text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2">
+      Histogram
+    </button>
+  );
+
   const cards: Array<{ label: string; popover?: ReactNode; value: ReactNode; detail: ReactNode }> = [
     {
       label: "Open PRs",
@@ -113,12 +138,39 @@ export function QueueOverview({
       ),
     },
     {
+      label: "Priority",
+      popover: priorityHistogramTrigger,
+      value: stat("priority-fast-track", `${stats.priority["fast-track"]} fast-track`, true),
+      detail: (
+        <>
+          {stat("priority-standard", `${stats.priority.standard} standard`)} ·{" "}
+          {stat("priority-best-effort", `${stats.priority["best-effort"]} best-effort`)}
+        </>
+      ),
+    },
+    {
       label: "Average age",
       popover: ageHistogramTrigger,
       value: <span className="text-2xl font-semibold tracking-tight">{Math.round(stats.averageAge)} days</span>,
       detail: (
         <>
           {stat("aged", `${stats.olderThan30Days} aged 30+ days`)} · {stat("oldest", `Oldest ${Math.floor(stats.oldestAge)} days`)}
+        </>
+      ),
+    },
+    {
+      label: "Target environments",
+      value: stat("docker", `${stats.testing.docker} Docker`, true),
+      detail: (
+        <>
+          {(Object.entries(testingEnvironmentLabels) as [QueueFilter, string][])
+            .filter(([env]) => env !== "docker" && stats.testing[env as keyof typeof stats.testing] > 0)
+            .map(([env, label], index) => (
+              <span key={env}>
+                {index > 0 && " · "}
+                {stat(env, `${stats.testing[env as keyof typeof stats.testing]} ${label}`)}
+              </span>
+            ))}
         </>
       ),
     },
@@ -173,22 +225,6 @@ export function QueueOverview({
         </>
       ),
     },
-    {
-      label: "Target environments",
-      value: stat("docker", `${stats.testing.docker} Docker`, true),
-      detail: (
-        <>
-          {(Object.entries(testingEnvironmentLabels) as [QueueFilter, string][])
-            .filter(([env]) => env !== "docker" && stats.testing[env as keyof typeof stats.testing] > 0)
-            .map(([env, label], index) => (
-              <span key={env}>
-                {index > 0 && " · "}
-                {stat(env, `${stats.testing[env as keyof typeof stats.testing]} ${label}`)}
-              </span>
-            ))}
-        </>
-      ),
-    },
   ];
 
   return (
@@ -197,7 +233,7 @@ export function QueueOverview({
         <h2 className="text-sm font-semibold text-foreground">Queue overview</h2>
         <p className="text-xs text-muted-foreground">All open pull requests · Independent of table filters · Select a statistic to filter the table</p>
       </div>
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-7">
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (
           <div key={card.label} className="flex min-w-0 flex-col rounded-lg border bg-card p-4 text-card-foreground">
             <dt className="flex flex-wrap items-center justify-between gap-1 text-xs font-medium text-muted-foreground">
@@ -247,6 +283,12 @@ export function QueueOverview({
       <HistogramDialog
         open={histogramOpen}
         onOpenChange={(open) => onOpenDialogChange(open ? "histogram" : null)}
+        pullRequests={pullRequests}
+        onSelect={onSelect}
+      />
+      <PriorityHistogramDialog
+        open={priorityHistogramOpen}
+        onOpenChange={(open) => onOpenDialogChange(open ? "priority-histogram" : null)}
         pullRequests={pullRequests}
         onSelect={onSelect}
       />
@@ -388,6 +430,137 @@ function HistogramDialog({
                       </th>
                       <td className="py-1 text-right">{bin.community}</td>
                       <td className="py-1 text-right">{bin.rapid7}</td>
+                      <td className="py-1 text-right">{bin.count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">No open PRs with valid creation dates.</p>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function PriorityHistogramDialog({
+  open,
+  onOpenChange,
+  pullRequests,
+  onSelect,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  pullRequests: PullRequest[];
+  onSelect: (filter: QueueFilter, oldestCreatedAt?: number, interval?: CreationInterval) => void;
+}) {
+  const bins = getPriorityHistogram(pullRequests);
+  const averageAges = getPriorityAverageAges(pullRequests);
+  const maximum = Math.max(1, ...bins.map((bin) => bin.count));
+  const monthFormat = new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" });
+  const label = (bin: (typeof bins)[number]) => {
+    const start = monthFormat.format(new Date(bin.start));
+    const end = monthFormat.format(new Date(Date.parse(bin.end) - 1));
+    return start === end ? start : `${start} – ${end}`;
+  };
+  const selectMonth = (bin: (typeof bins)[number]) => {
+    onSelect("created", undefined, { start: bin.start, end: bin.end, label: label(bin) });
+    onOpenChange(false);
+  };
+  // Combines the bar's date range with the tier, same as the Open PRs histogram's affiliation segments.
+  const selectTier = (bin: (typeof bins)[number], tier: PriorityTier) => {
+    onSelect("created", undefined, { start: bin.start, end: bin.end, label: label(bin), priority: tier });
+    onOpenChange(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] w-[calc(100vw-2rem)] overflow-y-auto" style={{ maxWidth: histogramDialogWidth(bins.length) }}>
+        <DialogHeader>
+          <DialogTitle>PR priority tiers</DialogTitle>
+          <DialogDescription>{pullRequests.length} open PRs grouped by creation date (UTC) and priority tier. Select a bar to filter.</DialogDescription>
+        </DialogHeader>
+        {bins.length ? (
+          <>
+            <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
+              {PRIORITY_TIERS_IN_ORDER.map((tier) => (
+                <div key={tier} className="flex gap-2">
+                  <span className={`mt-1 h-3 w-3 shrink-0 rounded-sm ${PRIORITY_BAR_COLORS[tier]}`} aria-hidden="true" />
+                  <div>
+                    <dt className="font-semibold text-foreground">
+                      {priorityTierLabels[tier]} <span className="font-normal text-muted-foreground">· {priorityTierSla[tier]}</span>
+                    </dt>
+                    <dd className="text-muted-foreground">{formatCurrentAverageAge(averageAges[tier])}</dd>
+                    <dd className="text-muted-foreground">{priorityTierDescriptions[tier]}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+            <div className="overflow-x-auto pb-2">
+              <div className="flex h-72 items-end gap-1 border-b px-1" style={{ minWidth: bins.length * 42 }}>
+                {bins.map((bin) => (
+                  <div key={bin.start} className="flex h-full min-w-0 flex-1 flex-col justify-end text-center">
+                    <span className="text-xs tabular-nums">{bin.count}</span>
+                    <div className="mx-auto flex w-full max-w-20 shrink-0 flex-col overflow-hidden rounded-t" style={{ height: `${(bin.count / maximum) * 78}%` }}>
+                      {PRIORITY_TIERS_IN_ORDER.filter((tier) => bin.byTier[tier] > 0).map((tier) => {
+                        const description = `Show ${bin.byTier[tier]} ${priorityTierLabels[tier]} open PRs created ${label(bin)} (UTC)`;
+                        return (
+                          <Tooltip key={tier} delayDuration={150}>
+                            <TooltipTrigger asChild>
+                              <button
+                                type="button"
+                                onClick={() => selectTier(bin, tier)}
+                                aria-label={description}
+                                className={`min-h-0 cursor-pointer hover:brightness-110 ${PRIORITY_BAR_COLORS[tier]}`}
+                                style={{ flex: bin.byTier[tier] }}
+                              />
+                            </TooltipTrigger>
+                            <TooltipContent side="top">{description}</TooltipContent>
+                          </Tooltip>
+                        );
+                      })}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => selectMonth(bin)}
+                      aria-label={`Show all ${bin.count} open PRs created ${label(bin)} (UTC)`}
+                      className="mt-2 h-9 rounded-sm text-[10px] leading-tight text-muted-foreground hover:text-primary hover:underline"
+                    >
+                      {label(bin)}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <details className="text-xs">
+              <summary className="cursor-pointer text-primary">View counts by date</summary>
+              <table className="mt-2 w-full text-left tabular-nums">
+                <thead>
+                  <tr>
+                    <th className="py-1">Created</th>
+                    {PRIORITY_TIERS_IN_ORDER.map((tier) => (
+                      <th key={tier} className="py-1 text-right">
+                        {priorityTierLabels[tier]}
+                      </th>
+                    ))}
+                    <th className="py-1 text-right">PRs</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bins.map((bin) => (
+                    <tr key={bin.start} className="border-t">
+                      <th className="py-1 text-left font-normal">
+                        <button type="button" onClick={() => selectMonth(bin)} className="text-primary underline underline-offset-2">
+                          {label(bin)}
+                        </button>
+                      </th>
+                      {PRIORITY_TIERS_IN_ORDER.map((tier) => (
+                        <td key={tier} className="py-1 text-right">
+                          {bin.byTier[tier]}
+                        </td>
+                      ))}
                       <td className="py-1 text-right">{bin.count}</td>
                     </tr>
                   ))}

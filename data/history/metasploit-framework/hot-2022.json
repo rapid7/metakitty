@@ -531,30 +531,6 @@
     "mergedByAvatarUrl": null
   },
   {
-    "number": 16826,
-    "project": "metasploit-framework",
-    "pullRequest": false,
-    "title": "Dockerhub metasploit-framework releases are old",
-    "url": "https://github.com/rapid7/metasploit-framework/issues/16826",
-    "reporter": "adfoster-r7",
-    "reporterAvatarUrl": "https://avatars.githubusercontent.com/u/60357436?v=4",
-    "labels": [
-      "bug",
-      "confirmed"
-    ],
-    "state": "open",
-    "createdAt": "2022-07-27T20:09:04Z",
-    "closedAt": null,
-    "updatedAt": "2026-06-28T20:02:32Z",
-    "commentCount": 10,
-    "lastCommitAt": null,
-    "lastCommentAt": null,
-    "assignees": [],
-    "mergedBy": null,
-    "mergedAt": null,
-    "mergedByAvatarUrl": null
-  },
-  {
     "number": 16927,
     "project": "metasploit-framework",
     "pullRequest": false,

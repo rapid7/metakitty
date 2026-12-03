@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, ArrowUpDown, GitPullRequest, Shield } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { AssigneesList, ChangeScopeBadge, CiBadge, LabelsBadges, ModulesBadges, ReviewBadge, TestingEnvBadge } from "@/components/badges";
+import { AssigneesList, ChangeScopeBadge, CiBadge, DraftBadge, LabelsBadges, ModulesBadges, PriorityBadge, ReviewBadge, TestingEnvBadge } from "@/components/badges";
 import { VulnerabilityEvidence } from "@/components/vulnerability-evidence";
 import type { PullRequest } from "@/lib/types";
 import type { SortDirection, SortField } from "@/components/dashboard";
@@ -10,6 +10,7 @@ import type { SortDirection, SortField } from "@/components/dashboard";
 const COLUMNS: Array<{ field: SortField; label: string; className?: string }> = [
   { field: "number", label: "#", className: "w-[60px]" },
   { field: "cvss", label: "CVE severity", className: "w-[110px]" },
+  { field: "priority", label: "Priority", className: "w-[130px]" },
   { field: "title", label: "Title" },
   { field: "author", label: "Author", className: "w-[200px]" },
   { field: "assignee", label: "Assignees", className: "w-[160px]" },
@@ -82,6 +83,12 @@ export function PullRequestTable({
               </TableCell>
               <TableCell>
                 <VulnerabilityEvidence refs={pr.vulnRefs} />
+              </TableCell>
+              <TableCell>
+                <span className="flex flex-col items-start gap-1">
+                  <PriorityBadge priority={pr.priority} reason={pr.priorityReason} />
+                  {pr.isDraft && <DraftBadge />}
+                </span>
               </TableCell>
               <TableCell>
                 <a href={pr.githubUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground hover:underline">

@@ -1,4 +1,4 @@
-import type { PullRequest } from "./types";
+import type { PriorityTier, PullRequest } from "./types";
 
 export const nonModuleDescription =
   "Libraries, protocols, documentation, tooling, and dependencies. These changes may still affect module behavior.";
@@ -34,6 +34,9 @@ export const queueFilterLabels = {
   "review-approved": "Approved open PRs",
   "review-changes-requested": "Open PRs with changes requested",
   "review-required": "Open PRs awaiting review",
+  "priority-fast-track": "Fast-track priority open PRs",
+  "priority-standard": "Standard priority open PRs",
+  "priority-best-effort": "Best-effort priority open PRs",
   aged: "Open PRs aged 30+ days",
   younger: "Open PRs younger than 30 days",
   oldest: "Oldest open PRs",
@@ -42,7 +45,7 @@ export const queueFilterLabels = {
 } as const;
 
 export type QueueFilter = keyof typeof queueFilterLabels;
-export type CreationInterval = { start: string; end: string; label: string; affiliation?: "community" | "rapid7" };
+export type CreationInterval = { start: string; end: string; label: string; affiliation?: "community" | "rapid7"; priority?: PriorityTier };
 export type AgeInterval = { minDays: number; maxDays: number | null; label: string; affiliation?: "community" | "rapid7" };
 
 /** Ported from gh-review's matchesQueueFilter, trimmed to fields this dashboard fetches. */
@@ -60,7 +63,8 @@ export function matchesQueueFilter(
     case "created": return !!interval
       && Date.parse(pr.createdAt) >= Date.parse(interval.start)
       && Date.parse(pr.createdAt) < Date.parse(interval.end)
-      && (!interval.affiliation || (isRapid7(pr.author) ? "rapid7" : "community") === interval.affiliation);
+      && (!interval.affiliation || (isRapid7(pr.author) ? "rapid7" : "community") === interval.affiliation)
+      && (!interval.priority || pr.priority === interval.priority);
     case "age": {
       if (!ageInterval || !Number.isFinite(Date.parse(pr.createdAt))) return false;
       const ageDays = Math.max(0, now - Date.parse(pr.createdAt)) / 86_400_000;
@@ -81,6 +85,9 @@ export function matchesQueueFilter(
     case "review-approved": return pr.reviewDecision === "approved";
     case "review-changes-requested": return pr.reviewDecision === "changes_requested";
     case "review-required": return pr.reviewDecision === "review_required" || pr.reviewDecision === "none";
+    case "priority-fast-track": return pr.priority === "fast-track";
+    case "priority-standard": return pr.priority === "standard";
+    case "priority-best-effort": return pr.priority === "best-effort";
     case "aged": return now - Date.parse(pr.createdAt) >= 30 * 86_400_000;
     case "younger": return Number.isFinite(Date.parse(pr.createdAt)) && now - Date.parse(pr.createdAt) < 30 * 86_400_000;
     case "oldest": return Date.parse(pr.createdAt) === oldestCreatedAt;

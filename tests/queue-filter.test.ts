@@ -46,6 +46,13 @@ it("matches review decision filters, treating review-required and none alike", (
   expect(matchesQueueFilter(pr({ reviewDecision: "none" }), "review-required")).toBe(true);
 });
 
+it("matches priority-tier filters", () => {
+  expect(matchesQueueFilter(pr({ priority: "fast-track" }), "priority-fast-track")).toBe(true);
+  expect(matchesQueueFilter(pr({ priority: "standard" }), "priority-fast-track")).toBe(false);
+  expect(matchesQueueFilter(pr({ priority: "standard" }), "priority-standard")).toBe(true);
+  expect(matchesQueueFilter(pr({ priority: "best-effort" }), "priority-best-effort")).toBe(true);
+});
+
 it("matches target-environment filters via the default case", () => {
   expect(matchesQueueFilter(pr({ testingEnv: "docker" }), "docker")).toBe(true);
   expect(matchesQueueFilter(pr({ testingEnv: "windows" }), "docker")).toBe(false);
@@ -86,6 +93,14 @@ describe("creation interval filter", () => {
     expect(matchesQueueFilter(community, "created", undefined, now, { ...interval, affiliation: "community" })).toBe(true);
     expect(matchesQueueFilter(rapid7, "created", undefined, now, { ...interval, affiliation: "community" })).toBe(false);
     expect(matchesQueueFilter(rapid7, "created", undefined, now, { ...interval, affiliation: "rapid7" })).toBe(true);
+  });
+
+  it("filters by priority tier when provided", () => {
+    const fastTrack = pr({ priority: "fast-track", createdAt: "2026-10-15T00:00:00Z" });
+    const standard = pr({ priority: "standard", createdAt: "2026-10-15T00:00:00Z" });
+    expect(matchesQueueFilter(fastTrack, "created", undefined, now, { ...interval, priority: "fast-track" })).toBe(true);
+    expect(matchesQueueFilter(standard, "created", undefined, now, { ...interval, priority: "fast-track" })).toBe(false);
+    expect(matchesQueueFilter(standard, "created", undefined, now, { ...interval, priority: "standard" })).toBe(true);
   });
 
   it("returns false without an interval", () => {

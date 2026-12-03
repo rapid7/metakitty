@@ -91,6 +91,7 @@ export interface RawPullRequestNode {
   title: string;
   body: string | null;
   url: string;
+  isDraft: boolean;
   createdAt: string;
   updatedAt: string;
   author: { login: string; avatarUrl: string } | null;
@@ -116,6 +117,7 @@ const OPEN_PULL_REQUESTS_QUERY = `
           title
           body
           url
+          isDraft
           createdAt
           updatedAt
           author { login avatarUrl }

@@ -1,8 +1,9 @@
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { Assignee, CiStatus, Label, ReviewDecision, TestingEnvironment } from "@/lib/types";
+import type { Assignee, CiStatus, Label, PriorityTier, ReviewDecision, TestingEnvironment } from "@/lib/types";
 import { nonModuleDescription } from "@/lib/queue-filter";
 import { testingEnvironmentLabels } from "@/lib/testing-environment";
+import { priorityTierDescriptions, priorityTierLabels, priorityTierSla } from "@/lib/priority";
 
 const CI_LABELS: Record<CiStatus, string> = { passing: "Passing", failing: "Failing", pending: "Pending", unknown: "Unknown" };
 const CI_CLASSES: Record<CiStatus, string> = {
@@ -38,6 +39,67 @@ export function ReviewBadge({ decision }: { decision: ReviewDecision }) {
     <Badge variant="outline" className={REVIEW_CLASSES[decision]}>
       {REVIEW_LABELS[decision]}
     </Badge>
+  );
+}
+
+// These are rendered on the page's normal background (the Badge itself), so ordinary
+// light/dark-aware semantic colors are safe here.
+const PRIORITY_CLASSES: Record<PriorityTier, string> = {
+  "fast-track": "border-red-500/50 text-red-600 dark:text-red-400",
+  standard: "border-blue-500/50 text-blue-600 dark:text-blue-400",
+  "best-effort": "border-border text-muted-foreground",
+};
+// Solid dots (rather than colored text) carry tier identity in the tooltip below, so they stay
+// visibly distinct from the surrounding bg-popover card regardless of theme.
+const PRIORITY_DOT_CLASSES: Record<PriorityTier, string> = {
+  "fast-track": "bg-red-500",
+  standard: "bg-blue-500",
+  "best-effort": "bg-muted-foreground/60",
+};
+const PRIORITY_TIERS = Object.keys(priorityTierLabels) as PriorityTier[];
+
+export function PriorityBadge({ priority, reason }: { priority: PriorityTier; reason: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Badge variant="outline" className={`cursor-help ${PRIORITY_CLASSES[priority]}`}>
+          {priorityTierLabels[priority]}
+        </Badge>
+      </TooltipTrigger>
+      <TooltipContent className="flex max-w-sm flex-col items-stretch gap-2.5 px-3 py-2.5 text-left">
+        <ul className="flex flex-col gap-2">
+          {PRIORITY_TIERS.map((tier) => (
+            <li key={tier} className={`flex gap-2 ${tier === priority ? "" : "opacity-50"}`}>
+              <span className={`mt-1 size-2 shrink-0 rounded-full ${PRIORITY_DOT_CLASSES[tier]}`} aria-hidden="true" />
+              <div>
+                <p className="font-semibold">
+                  {priorityTierLabels[tier]} <span className="font-normal">· {priorityTierSla[tier]}</span>
+                </p>
+                <p className="opacity-80">{priorityTierDescriptions[tier]}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="border-t border-border pt-2">
+          <span className="font-semibold">This PR:</span> {reason}
+        </p>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+export function DraftBadge() {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Badge variant="outline" className="cursor-help border-amber-500/50 text-amber-600 dark:text-amber-400">
+          Draft
+        </Badge>
+      </TooltipTrigger>
+      <TooltipContent>
+        <p>Marked as a draft on GitHub — not yet ready for review.</p>
+      </TooltipContent>
+    </Tooltip>
   );
 }
 

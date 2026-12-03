@@ -38083,5 +38083,33 @@
     "mergedBy": null,
     "mergedAt": null,
     "mergedByAvatarUrl": null
+  },
+  {
+    "number": 12066,
+    "project": "metasploit-framework",
+    "pullRequest": false,
+    "title": "enum_applications shows many (but not all) doubled entries",
+    "url": "https://github.com/rapid7/metasploit-framework/issues/12066",
+    "reporter": "jeffmcjunkin",
+    "reporterAvatarUrl": "https://avatars.githubusercontent.com/u/1383363?u=816afb5380fe72a7d35f9b43a76c517bb5a37404&v=4",
+    "labels": [
+      "easy",
+      "confirmed",
+      "usability"
+    ],
+    "state": "closed",
+    "createdAt": "2019-07-08T07:49:12Z",
+    "closedAt": "2026-11-23T12:13:05Z",
+    "updatedAt": "2026-11-23T12:13:05Z",
+    "commentCount": 11,
+    "lastCommitAt": null,
+    "lastCommentAt": null,
+    "assignees": [
+      "dwelch-r7"
+    ],
+    "mergedBy": null,
+    "mergedAt": null,
+    "mergedByAvatarUrl": null,
+    "reviewDecision": null
   }
 ]

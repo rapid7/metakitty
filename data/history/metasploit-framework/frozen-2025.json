@@ -24820,5 +24820,30 @@
     "mergedBy": null,
     "mergedAt": null,
     "mergedByAvatarUrl": null
+  },
+  {
+    "number": 20158,
+    "project": "metasploit-framework",
+    "pullRequest": false,
+    "title": "post/windows/manage/rpcapd_start: run_rpcapd(cmdline) method does not run rpcapd with cmdline",
+    "url": "https://github.com/rapid7/metasploit-framework/issues/20158",
+    "reporter": "bcoles",
+    "reporterAvatarUrl": "https://avatars.githubusercontent.com/u/434827?u=1fe0601f243e1627c6f738027d2e71b90dad989d&v=4",
+    "labels": [
+      "bug",
+      "confirmed"
+    ],
+    "state": "closed",
+    "createdAt": "2025-05-09T14:58:05Z",
+    "closedAt": "2026-11-26T11:41:26Z",
+    "updatedAt": "2026-11-26T11:41:26Z",
+    "commentCount": 2,
+    "lastCommitAt": null,
+    "lastCommentAt": null,
+    "assignees": [],
+    "mergedBy": null,
+    "mergedAt": null,
+    "mergedByAvatarUrl": null,
+    "reviewDecision": null
   }
 ]

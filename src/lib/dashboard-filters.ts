@@ -1,12 +1,13 @@
 import { queueFilterLabels, type AgeInterval, type CreationInterval, type QueueFilter } from "./queue-filter";
 import { testingEnvironmentLabels } from "./testing-environment";
-import type { CiStatus, ReviewDecision, TestingEnvironment } from "./types";
+import type { CiStatus, PriorityTier, ReviewDecision, TestingEnvironment } from "./types";
 
 export type SortField =
   | "number"
   | "cvss"
   | "vulnKnownExploited"
   | "vulnCoverage"
+  | "priority"
   | "title"
   | "author"
   | "assignee"
@@ -22,18 +23,21 @@ export type TestingFilter = "all" | TestingEnvironment;
 export type ScopeFilter = "all" | "research" | "engineering";
 export type CiFilter = "all" | CiStatus;
 export type ReviewFilter = "all" | ReviewDecision;
+export type PriorityFilter = "all" | PriorityTier;
 /** Which of QueueOverview's popover dialogs, if any, is open. */
-export type QueueDialogId = "histogram" | "age-histogram" | "assignment-histogram" | "by-assignee";
+export type QueueDialogId = "histogram" | "age-histogram" | "assignment-histogram" | "by-assignee" | "priority-histogram";
 
 const SORT_FIELDS: SortField[] = [
-  "number", "cvss", "vulnKnownExploited", "vulnCoverage", "title", "author", "assignee",
+  "number", "cvss", "vulnKnownExploited", "vulnCoverage", "priority", "title", "author", "assignee",
   "createdAt", "filesChanged", "ci", "review", "area", "testingEnv", "commentCount",
 ];
 const TESTING_FILTERS: TestingFilter[] = ["all", ...(Object.keys(testingEnvironmentLabels) as TestingEnvironment[])];
 const SCOPE_FILTERS: ScopeFilter[] = ["all", "research", "engineering"];
 const CI_FILTERS: CiFilter[] = ["all", "passing", "failing", "pending", "unknown"];
 const REVIEW_FILTERS: ReviewFilter[] = ["all", "approved", "changes_requested", "review_required", "none"];
-const DIALOG_IDS: QueueDialogId[] = ["histogram", "age-histogram", "assignment-histogram", "by-assignee"];
+const PRIORITY_TIERS: PriorityTier[] = ["fast-track", "standard", "best-effort"];
+const PRIORITY_FILTERS: PriorityFilter[] = ["all", ...PRIORITY_TIERS];
+const DIALOG_IDS: QueueDialogId[] = ["histogram", "age-histogram", "assignment-histogram", "by-assignee", "priority-histogram"];
 
 /** The dashboard's full set of filter/sort/search selections, as encoded into the URL query string. */
 export interface UrlFilterState {
@@ -45,6 +49,7 @@ export interface UrlFilterState {
   scopeFilter: ScopeFilter;
   ciFilter: CiFilter;
   reviewFilter: ReviewFilter;
+  priorityFilter: PriorityFilter;
   labelFilter: string;
   search: string;
   sortField: SortField;
@@ -63,6 +68,7 @@ export function readUrlFilterState(search: string): UrlFilterState {
   const minDays = minDaysParam === null ? NaN : Number(minDaysParam);
   const maxDaysParam = params.get("agemax");
   const affiliationParam = params.get("affiliation");
+  const tierParam = params.get("tier");
   const sortParam = params.get("sort");
   const dialogParam = params.get("dialog");
 
@@ -75,6 +81,7 @@ export function readUrlFilterState(search: string): UrlFilterState {
             end,
             label: params.get("clabel") ?? "",
             affiliation: affiliationParam === "community" || affiliationParam === "rapid7" ? affiliationParam : undefined,
+            priority: PRIORITY_TIERS.includes(tierParam as PriorityTier) ? (tierParam as PriorityTier) : undefined,
           }
         : undefined,
     ageInterval:
@@ -91,6 +98,7 @@ export function readUrlFilterState(search: string): UrlFilterState {
     scopeFilter: SCOPE_FILTERS.includes(params.get("scope") as ScopeFilter) ? (params.get("scope") as ScopeFilter) : "all",
     ciFilter: CI_FILTERS.includes(params.get("ci") as CiFilter) ? (params.get("ci") as CiFilter) : "all",
     reviewFilter: REVIEW_FILTERS.includes(params.get("review") as ReviewFilter) ? (params.get("review") as ReviewFilter) : "all",
+    priorityFilter: PRIORITY_FILTERS.includes(params.get("priority") as PriorityFilter) ? (params.get("priority") as PriorityFilter) : "all",
     labelFilter: params.get("tag") ?? "all",
     search: params.get("q") ?? "",
     sortField: SORT_FIELDS.includes(sortParam as SortField) ? (sortParam as SortField) : "createdAt",
@@ -109,6 +117,7 @@ export function writeUrlFilterState(state: UrlFilterState): URLSearchParams {
       params.set("end", state.creationInterval.end);
       if (state.creationInterval.label) params.set("clabel", state.creationInterval.label);
       if (state.creationInterval.affiliation) params.set("affiliation", state.creationInterval.affiliation);
+      if (state.creationInterval.priority) params.set("tier", state.creationInterval.priority);
     }
     if (state.queueFilter === "age" && state.ageInterval) {
       params.set("agemin", String(state.ageInterval.minDays));
@@ -122,6 +131,7 @@ export function writeUrlFilterState(state: UrlFilterState): URLSearchParams {
   if (state.scopeFilter !== "all") params.set("scope", state.scopeFilter);
   if (state.ciFilter !== "all") params.set("ci", state.ciFilter);
   if (state.reviewFilter !== "all") params.set("review", state.reviewFilter);
+  if (state.priorityFilter !== "all") params.set("priority", state.priorityFilter);
   if (state.labelFilter !== "all") params.set("tag", state.labelFilter);
   if (state.search) params.set("q", state.search);
   if (state.sortField !== "createdAt") params.set("sort", state.sortField);

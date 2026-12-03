@@ -146,5 +146,27 @@
     "mergedBy": null,
     "mergedAt": null,
     "mergedByAvatarUrl": null
+  },
+  {
+    "number": 651,
+    "project": "metasploitable3",
+    "pullRequest": true,
+    "title": "docs: update the Rapid7 Vagrant Cloud link",
+    "url": "https://github.com/rapid7/metasploitable3/pull/651",
+    "reporter": "asimawdah",
+    "reporterAvatarUrl": "https://avatars.githubusercontent.com/u/265215637?u=c5e35aa0d9eb2414fe49d039b93c27e0209cc858&v=4",
+    "labels": [],
+    "state": "open",
+    "createdAt": "2026-11-26T23:59:10Z",
+    "closedAt": null,
+    "updatedAt": "2026-11-26T23:59:10Z",
+    "commentCount": 0,
+    "lastCommitAt": "2026-11-26T23:59:06Z",
+    "lastCommentAt": null,
+    "assignees": [],
+    "mergedBy": null,
+    "mergedAt": null,
+    "mergedByAvatarUrl": null,
+    "reviewDecision": "none"
   }
 ]
