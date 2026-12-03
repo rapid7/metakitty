@@ -1,5 +1,6 @@
 import { queueFilterLabels, type AgeInterval, type CreationInterval, type QueueFilter } from "./queue-filter";
 import { testingEnvironmentLabels } from "./testing-environment";
+import { PRIORITY_TIER_ORDER } from "./priority";
 import type { CiStatus, PriorityTier, ReviewDecision, TestingEnvironment } from "./types";
 
 export type SortField =
@@ -35,8 +36,7 @@ const TESTING_FILTERS: TestingFilter[] = ["all", ...(Object.keys(testingEnvironm
 const SCOPE_FILTERS: ScopeFilter[] = ["all", "research", "engineering"];
 const CI_FILTERS: CiFilter[] = ["all", "passing", "failing", "pending", "unknown"];
 const REVIEW_FILTERS: ReviewFilter[] = ["all", "approved", "changes_requested", "review_required", "none"];
-const PRIORITY_TIERS: PriorityTier[] = ["fast-track", "standard", "best-effort"];
-const PRIORITY_FILTERS: PriorityFilter[] = ["all", ...PRIORITY_TIERS];
+const PRIORITY_FILTERS: PriorityFilter[] = ["all", ...PRIORITY_TIER_ORDER];
 const DIALOG_IDS: QueueDialogId[] = ["histogram", "age-histogram", "assignment-histogram", "by-assignee", "priority-histogram"];
 
 /** The dashboard's full set of filter/sort/search selections, as encoded into the URL query string. */
@@ -81,7 +81,7 @@ export function readUrlFilterState(search: string): UrlFilterState {
             end,
             label: params.get("clabel") ?? "",
             affiliation: affiliationParam === "community" || affiliationParam === "rapid7" ? affiliationParam : undefined,
-            priority: PRIORITY_TIERS.includes(tierParam as PriorityTier) ? (tierParam as PriorityTier) : undefined,
+            priority: PRIORITY_TIER_ORDER.includes(tierParam as PriorityTier) ? (tierParam as PriorityTier) : undefined,
           }
         : undefined,
     ageInterval:

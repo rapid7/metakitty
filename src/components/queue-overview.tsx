@@ -7,7 +7,7 @@ import { getAgeHistogram, getAssignmentCreationHistogram, getAssignmentStats, ge
 import { nonModuleDescription, queueFilterLabels, type AgeInterval, type CreationInterval, type QueueFilter } from "@/lib/queue-filter";
 import type { QueueDialogId } from "@/lib/dashboard-filters";
 import { testingEnvironmentLabels } from "@/lib/testing-environment";
-import { priorityTierDescriptions, priorityTierLabels, priorityTierSla } from "@/lib/priority";
+import { PRIORITY_TIER_ORDER, priorityTierDescriptions, priorityTierLabels, priorityTierSla } from "@/lib/priority";
 import type { PriorityTier, PullRequest } from "@/lib/types";
 
 interface Segment {
@@ -19,9 +19,10 @@ interface Segment {
 
 // Shared with the "Priority" card's proportion bar below and its histogram dialog, so the same
 // tier always renders in the same color everywhere on the page.
-const PRIORITY_TIERS_IN_ORDER: PriorityTier[] = ["fast-track", "standard", "best-effort"];
+const PRIORITY_TIERS_IN_ORDER = PRIORITY_TIER_ORDER;
 const PRIORITY_BAR_COLORS: Record<PriorityTier, string> = {
-  "fast-track": "bg-red-500",
+  expedited: "bg-red-500",
+  "fast-track": "bg-amber-500",
   standard: "bg-blue-500",
   "best-effort": "bg-muted-foreground/40",
 };
@@ -140,13 +141,17 @@ export function QueueOverview({
     {
       label: "Priority",
       popover: priorityHistogramTrigger,
-      value: stat("priority-fast-track", `${stats.priority["fast-track"]} fast-track`, true),
-      detail: (
-        <>
-          {stat("priority-standard", `${stats.priority.standard} standard`)} ·{" "}
-          {stat("priority-best-effort", `${stats.priority["best-effort"]} best-effort`)}
-        </>
+      value: stat(
+        `priority-${PRIORITY_TIER_ORDER[0]}`,
+        `${stats.priority[PRIORITY_TIER_ORDER[0]]} ${priorityTierLabels[PRIORITY_TIER_ORDER[0]].toLowerCase()}`,
+        true
       ),
+      detail: PRIORITY_TIER_ORDER.slice(1).map((tier, index) => (
+        <span key={tier}>
+          {index > 0 && " · "}
+          {stat(`priority-${tier}`, `${stats.priority[tier]} ${priorityTierLabels[tier].toLowerCase()}`)}
+        </span>
+      )),
     },
     {
       label: "Average age",
@@ -484,7 +489,7 @@ function PriorityHistogramDialog({
         </DialogHeader>
         {bins.length ? (
           <>
-            <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
+            <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-4">
               {PRIORITY_TIERS_IN_ORDER.map((tier) => (
                 <div key={tier} className="flex gap-2">
                   <span className={`mt-1 h-3 w-3 shrink-0 rounded-sm ${PRIORITY_BAR_COLORS[tier]}`} aria-hidden="true" />

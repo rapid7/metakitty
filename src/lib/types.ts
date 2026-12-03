@@ -15,7 +15,7 @@ export type CiStatus = "passing" | "failing" | "pending" | "unknown";
 export type ReviewDecision = "approved" | "changes_requested" | "review_required" | "none";
 
 /** Published land-or-decline target, derived automatically from PR evidence — never a manually-applied label. */
-export type PriorityTier = "fast-track" | "standard" | "best-effort";
+export type PriorityTier = "expedited" | "fast-track" | "standard" | "best-effort";
 
 export interface Assignee {
   login: string;

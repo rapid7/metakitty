@@ -14,20 +14,20 @@ const vulnRef = (overrides: Partial<VulnerabilityRef> = {}): VulnerabilityRef =>
   ...overrides,
 });
 
-it("fast-tracks PRs labeled ETR regardless of other evidence", () => {
+it("expedites PRs labeled ETR regardless of other evidence", () => {
   const result = classify(["modules/auxiliary/scanner/http/wordpress_foo.rb"], null, [], [{ name: "ETR", color: "d73a4a" }]);
-  expect(result.priority).toBe("fast-track");
+  expect(result.priority).toBe("expedited");
   expect(result.priorityReason).toContain("Emerging Threat Response");
 });
 
 it("matches the ETR label case-insensitively and ignores unrelated labels", () => {
-  expect(classify([], null, [], [{ name: "etr", color: "d73a4a" }]).priority).toBe("fast-track");
+  expect(classify([], null, [], [{ name: "etr", color: "d73a4a" }]).priority).toBe("expedited");
   expect(classify([], null, [], [{ name: "module", color: "0e8a16" }]).priority).toBe("standard");
 });
 
-it("fast-tracks PRs referencing a KEV-listed CVE", () => {
+it("expedites PRs referencing a KEV-listed CVE", () => {
   const result = classify(["modules/exploits/windows/http/foo.rb"], null, [vulnRef({ knownExploited: true })]);
-  expect(result.priority).toBe("fast-track");
+  expect(result.priority).toBe("expedited");
   expect(result.priorityReason).toContain("Known Exploited");
 });
 
@@ -71,7 +71,7 @@ it("defaults general module/protocol work to standard", () => {
   expect(result.priority).toBe("standard");
 });
 
-it("treats absent evidence as standard, not a fourth tier", () => {
+it("treats absent evidence as standard, not expedited or best-effort", () => {
   expect(classify(null, null, []).priority).toBe("standard");
 });
 
@@ -85,11 +85,11 @@ it("marks legacy/end-of-life platform targets as best-effort", () => {
   expect(classify(["modules/exploits/solaris/samba/trans2open.rb"], null, []).priority).toBe("best-effort");
 });
 
-it("lets fast-track evidence win over a simultaneous best-effort match", () => {
+it("lets expedited evidence win over a simultaneous best-effort match", () => {
   const result = classify(
     ["modules/auxiliary/scanner/http/wordpress_xmlrpc_bruteforce.rb"],
     null,
     [vulnRef({ knownExploited: true })]
   );
-  expect(result.priority).toBe("fast-track");
+  expect(result.priority).toBe("expedited");
 });

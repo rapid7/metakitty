@@ -1,6 +1,11 @@
 import type { CiStatus, PriorityTier, PullRequest, ReviewDecision, TestingEnvironment } from "./types";
 import { isRapid7 } from "./queue-filter";
 import { testingEnvironmentLabels } from "./testing-environment";
+import { PRIORITY_TIER_ORDER } from "./priority";
+
+function zeroedPriorityTally(): Record<PriorityTier, number> {
+  return Object.fromEntries(PRIORITY_TIER_ORDER.map((tier) => [tier, 0])) as Record<PriorityTier, number>;
+}
 
 // Shared monthly bucketing for the creation-date histograms: bins span equal month ranges,
 // capped at 24 bins total so a multi-year PR history doesn't render one bar per month.
@@ -45,7 +50,7 @@ export function getPriorityHistogram(pullRequests: PullRequest[]) {
   const bins = skeleton.map((bin) => ({
     ...bin,
     count: 0,
-    byTier: { "fast-track": 0, standard: 0, "best-effort": 0 } as Record<PriorityTier, number>,
+    byTier: zeroedPriorityTally(),
   }));
   for (const { date, priority } of entries) {
     const bin = bins[binIndexFor(date)];
@@ -57,11 +62,9 @@ export function getPriorityHistogram(pullRequests: PullRequest[]) {
 
 /** Average age in days per priority tier, so the published SLA target can be checked against reality. */
 export function getPriorityAverageAges(pullRequests: PullRequest[], now = Date.now()): Record<PriorityTier, number | null> {
-  const totals: Record<PriorityTier, { sum: number; count: number }> = {
-    "fast-track": { sum: 0, count: 0 },
-    standard: { sum: 0, count: 0 },
-    "best-effort": { sum: 0, count: 0 },
-  };
+  const totals: Record<PriorityTier, { sum: number; count: number }> = Object.fromEntries(
+    PRIORITY_TIER_ORDER.map((tier) => [tier, { sum: 0, count: 0 }])
+  ) as Record<PriorityTier, { sum: number; count: number }>;
   for (const pr of pullRequests) {
     const created = Date.parse(pr.createdAt);
     if (!Number.isFinite(created)) continue;
@@ -138,7 +141,7 @@ export function getQueueStats(pullRequests: PullRequest[], now = Date.now()) {
   ) as Record<TestingEnvironment, number>;
   const ci: Record<CiStatus, number> = { passing: 0, failing: 0, pending: 0, unknown: 0 };
   const review: Record<ReviewDecision, number> = { approved: 0, changes_requested: 0, review_required: 0, none: 0 };
-  const priority: Record<PriorityTier, number> = { "fast-track": 0, standard: 0, "best-effort": 0 };
+  const priority: Record<PriorityTier, number> = zeroedPriorityTally();
   for (const pr of pullRequests) {
     testing[pr.testingEnv]++;
     ci[pr.ciStatus]++;
