@@ -1,4 +1,4 @@
-import type { CiStatus, PullRequest, ReviewDecision, TestingEnvironment } from "./types";
+import type { CiStatus, PriorityTier, PullRequest, ReviewDecision, TestingEnvironment } from "./types";
 import { isRapid7 } from "./queue-filter";
 import { testingEnvironmentLabels } from "./testing-environment";
 
@@ -34,6 +34,47 @@ export function getCreationHistogram(pullRequests: PullRequest[]) {
     bin[rapid7 ? "rapid7" : "community"]++;
   }
   return bins;
+}
+
+export function getPriorityHistogram(pullRequests: PullRequest[]) {
+  const entries = pullRequests
+    .map((pr) => ({ date: Date.parse(pr.createdAt), priority: pr.priority }))
+    .filter(({ date }) => Number.isFinite(date));
+  if (!entries.length) return [];
+  const { bins: skeleton, binIndexFor } = monthlyBinSkeleton(entries.map(({ date }) => date));
+  const bins = skeleton.map((bin) => ({
+    ...bin,
+    count: 0,
+    byTier: { "fast-track": 0, standard: 0, "best-effort": 0 } as Record<PriorityTier, number>,
+  }));
+  for (const { date, priority } of entries) {
+    const bin = bins[binIndexFor(date)];
+    bin.count++;
+    bin.byTier[priority]++;
+  }
+  return bins;
+}
+
+/** Average age in days per priority tier, so the published SLA target can be checked against reality. */
+export function getPriorityAverageAges(pullRequests: PullRequest[], now = Date.now()): Record<PriorityTier, number | null> {
+  const totals: Record<PriorityTier, { sum: number; count: number }> = {
+    "fast-track": { sum: 0, count: 0 },
+    standard: { sum: 0, count: 0 },
+    "best-effort": { sum: 0, count: 0 },
+  };
+  for (const pr of pullRequests) {
+    const created = Date.parse(pr.createdAt);
+    if (!Number.isFinite(created)) continue;
+    const ageDays = Math.max(0, now - created) / 86_400_000;
+    const totalsForTier = totals[pr.priority];
+    totalsForTier.sum += ageDays;
+    totalsForTier.count++;
+  }
+  const result = {} as Record<PriorityTier, number | null>;
+  for (const tier of Object.keys(totals) as PriorityTier[]) {
+    result[tier] = totals[tier].count ? totals[tier].sum / totals[tier].count : null;
+  }
+  return result;
 }
 
 // A shared PR counts toward every one of its assignees (same convention as getAssignmentStats),
@@ -97,10 +138,12 @@ export function getQueueStats(pullRequests: PullRequest[], now = Date.now()) {
   ) as Record<TestingEnvironment, number>;
   const ci: Record<CiStatus, number> = { passing: 0, failing: 0, pending: 0, unknown: 0 };
   const review: Record<ReviewDecision, number> = { approved: 0, changes_requested: 0, review_required: 0, none: 0 };
+  const priority: Record<PriorityTier, number> = { "fast-track": 0, standard: 0, "best-effort": 0 };
   for (const pr of pullRequests) {
     testing[pr.testingEnv]++;
     ci[pr.ciStatus]++;
     review[pr.reviewDecision]++;
+    priority[pr.priority]++;
   }
 
   return {
@@ -117,6 +160,7 @@ export function getQueueStats(pullRequests: PullRequest[], now = Date.now()) {
     testing,
     ci,
     review,
+    priority,
   };
 }
 

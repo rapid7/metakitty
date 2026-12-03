@@ -6,6 +6,7 @@ import { mapPullRequest } from "./pull-requests";
 import { readPullRequestCache, writePullRequestCache } from "./pr-cache";
 import { readPullRequestCountCache, writePullRequestCountCache } from "./pr-count-cache";
 import { enrichWithVulnerabilityRefs } from "./vuln/enrich";
+import { classifyPriority } from "./priority";
 import { runInBatches } from "./async";
 import type { PullRequest } from "./types";
 
@@ -22,8 +23,10 @@ export async function loadPullRequestsForRepo(owner: string, repo: string): Prom
   if (process.env.FIXTURE_DATA === "1") {
     const fixturePath = resolve(process.cwd(), "fixtures/sample-prs.json");
     const rawPullRequests = JSON.parse(readFileSync(fixturePath, "utf8")) as RawPullRequestNode[];
-    // Fixture builds stay fully offline: no live GitHub/OSV/NVD/KEV calls, so vulnRefs stays empty.
-    return rawPullRequests.map(mapPullRequest);
+    const rawByNumber = new Map(rawPullRequests.map((raw) => [raw.number, raw]));
+    // Fixture builds stay fully offline: no live GitHub/OSV/NVD/KEV calls, so vulnRefs stays empty
+    // and KEV-driven fast-track classification never fires.
+    return applyPriority(rawPullRequests.map(mapPullRequest), rawByNumber);
   }
 
   const token = resolveGitHubToken();
@@ -38,11 +41,21 @@ export async function loadPullRequestsForRepo(owner: string, repo: string): Prom
   const advisoryTtlDays = Number(process.env.ADVISORY_CACHE_TTL_DAYS ?? DEFAULT_ADVISORY_TTL_DAYS);
   const advisoryTtlMs = (Number.isFinite(advisoryTtlDays) ? advisoryTtlDays : DEFAULT_ADVISORY_TTL_DAYS) * 86_400_000;
 
-  return enrichWithVulnerabilityRefs(pullRequests, rawByNumber, {
+  const enriched = await enrichWithVulnerabilityRefs(pullRequests, rawByNumber, {
     github: { owner, repo, token },
     cacheDir: CACHE_DIR,
     advisoryTtlMs,
     nvdApiKey: process.env.NVD_API_KEY?.trim() || undefined,
+  });
+  return applyPriority(enriched, rawByNumber);
+}
+
+/** Classification needs both raw file paths (discarded by mapPullRequest) and vulnRefs (only populated
+ * after vuln enrichment), so it runs here as a final pass rather than inside mapPullRequest. */
+function applyPriority(pullRequests: PullRequest[], rawByNumber: Map<number, RawPullRequestNode>): PullRequest[] {
+  return pullRequests.map((pr) => {
+    const filePaths = (rawByNumber.get(pr.number)?.files?.nodes ?? []).map((file) => file.path);
+    return { ...pr, ...classifyPriority(filePaths, pr.description, pr.vulnRefs, pr.labels) };
   });
 }
 

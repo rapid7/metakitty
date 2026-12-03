@@ -14,6 +14,9 @@ export type TestingEnvironment =
 export type CiStatus = "passing" | "failing" | "pending" | "unknown";
 export type ReviewDecision = "approved" | "changes_requested" | "review_required" | "none";
 
+/** Published land-or-decline target, derived automatically from PR evidence — never a manually-applied label. */
+export type PriorityTier = "fast-track" | "standard" | "best-effort";
+
 export interface Assignee {
   login: string;
   avatarUrl: string | null;
@@ -45,6 +48,7 @@ export interface PullRequest {
   author: string;
   authorAvatarUrl: string | null;
   status: "open";
+  isDraft: boolean;
   description: string | null;
   createdAt: string;
   updatedAt: string;
@@ -59,6 +63,8 @@ export interface PullRequest {
   ciStatus: CiStatus;
   testingEnv: TestingEnvironment;
   testingEnvReason: string;
+  priority: PriorityTier;
+  priorityReason: string;
   githubUrl: string;
   /** Populated by a separate enrichment pass (src/lib/vuln/enrich.ts); empty for fixture builds. */
   vulnRefs: VulnerabilityRef[];

@@ -970,30 +970,6 @@
     "mergedByAvatarUrl": null
   },
   {
-    "number": 19590,
-    "project": "metasploit-framework",
-    "pullRequest": false,
-    "title": "cve_2021_4034_pwnkit_lpe_pkexec: false positive CheckCode::Vulnerable",
-    "url": "https://github.com/rapid7/metasploit-framework/issues/19590",
-    "reporter": "bcoles",
-    "reporterAvatarUrl": "https://avatars.githubusercontent.com/u/434827?u=1fe0601f243e1627c6f738027d2e71b90dad989d&v=4",
-    "labels": [
-      "bug",
-      "not-stale"
-    ],
-    "state": "open",
-    "createdAt": "2024-10-26T14:33:57Z",
-    "closedAt": null,
-    "updatedAt": "2024-12-17T13:50:07Z",
-    "commentCount": 1,
-    "lastCommitAt": null,
-    "lastCommentAt": null,
-    "assignees": [],
-    "mergedBy": null,
-    "mergedAt": null,
-    "mergedByAvatarUrl": null
-  },
-  {
     "number": 19594,
     "project": "metasploit-framework",
     "pullRequest": false,

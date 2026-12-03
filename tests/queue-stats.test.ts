@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAgeHistogram, getAssignmentStats, getCreationHistogram, getLabelCounts, getQueueStats } from "../src/lib/queue-stats";
+import { getAgeHistogram, getAssignmentStats, getCreationHistogram, getLabelCounts, getPriorityAverageAges, getPriorityHistogram, getQueueStats } from "../src/lib/queue-stats";
 import { pr } from "./helpers";
 
 const now = Date.parse("2026-10-24T12:00:00Z");
@@ -8,9 +8,9 @@ describe("getQueueStats", () => {
   it("aggregates authorship, assignment, scope, CI, and review buckets", () => {
     const stats = getQueueStats(
       [
-        pr({ number: 1, author: "alice", modules: ["exploits/windows/a"], ciStatus: "passing", reviewDecision: "approved", testingEnv: "windows" }),
-        pr({ number: 2, author: "bob-r7", assignees: [{ login: "bob-r7", avatarUrl: null }], ciStatus: "failing", reviewDecision: "changes_requested", testingEnv: "linux", createdAt: "2026-09-24T12:00:00Z" }),
-        pr({ number: 3, author: "carol", testingEnv: "unknown" }),
+        pr({ number: 1, author: "alice", modules: ["exploits/windows/a"], ciStatus: "passing", reviewDecision: "approved", testingEnv: "windows", priority: "fast-track" }),
+        pr({ number: 2, author: "bob-r7", assignees: [{ login: "bob-r7", avatarUrl: null }], ciStatus: "failing", reviewDecision: "changes_requested", testingEnv: "linux", createdAt: "2026-09-24T12:00:00Z", priority: "standard" }),
+        pr({ number: 3, author: "carol", testingEnv: "unknown", priority: "best-effort" }),
       ],
       now
     );
@@ -24,6 +24,7 @@ describe("getQueueStats", () => {
     expect(stats.testing).toMatchObject({ windows: 1, linux: 1, unknown: 1 });
     expect(stats.ci).toMatchObject({ passing: 1, failing: 1, pending: 0, unknown: 1 });
     expect(stats.review).toMatchObject({ approved: 1, changes_requested: 1, review_required: 0, none: 1 });
+    expect(stats.priority).toMatchObject({ "fast-track": 1, standard: 1, "best-effort": 1 });
     expect(stats.olderThan30Days).toBe(1);
   });
 
@@ -38,6 +39,27 @@ describe("getQueueStats", () => {
     const stats = getQueueStats([pr({ createdAt: "invalid" })], now);
     expect(stats.averageAge).toBe(0);
     expect(stats.oldestAge).toBe(0);
+  });
+});
+
+describe("getPriorityAverageAges", () => {
+  it("averages age in days per tier, excluding invalid creation dates", () => {
+    const ages = getPriorityAverageAges(
+      [
+        pr({ number: 1, priority: "fast-track", createdAt: "2026-10-20T12:00:00Z" }), // 4 days old
+        pr({ number: 2, priority: "fast-track", createdAt: "2026-10-10T12:00:00Z" }), // 14 days old
+        pr({ number: 3, priority: "standard", createdAt: "2026-09-24T12:00:00Z" }), // 30 days old
+        pr({ number: 4, priority: "fast-track", createdAt: "invalid" }),
+      ],
+      now
+    );
+    expect(ages["fast-track"]).toBe(9);
+    expect(ages.standard).toBe(30);
+    expect(ages["best-effort"]).toBeNull();
+  });
+
+  it("returns null for every tier on an empty queue", () => {
+    expect(getPriorityAverageAges([], now)).toEqual({ "fast-track": null, standard: null, "best-effort": null });
   });
 });
 
@@ -75,6 +97,24 @@ describe("getCreationHistogram", () => {
       { start: "2026-02-01T00:00:00.000Z", end: "2026-03-01T00:00:00.000Z", count: 1, community: 1, rapid7: 0 },
     ]);
     expect(getCreationHistogram([])).toEqual([]);
+  });
+});
+
+describe("getPriorityHistogram", () => {
+  it("uses UTC calendar months and buckets by priority tier", () => {
+    expect(
+      getPriorityHistogram([
+        pr({ createdAt: "2025-12-31T23:59:59Z", priority: "fast-track" }),
+        pr({ createdAt: "2026-01-01T00:30:00+01:00", priority: "standard" }),
+        pr({ createdAt: "2026-02-01T00:00:00Z", priority: "best-effort" }),
+        pr({ createdAt: "invalid", priority: "fast-track" }),
+      ])
+    ).toEqual([
+      { start: "2025-12-01T00:00:00.000Z", end: "2026-01-01T00:00:00.000Z", count: 2, byTier: { "fast-track": 1, standard: 1, "best-effort": 0 } },
+      { start: "2026-01-01T00:00:00.000Z", end: "2026-02-01T00:00:00.000Z", count: 0, byTier: { "fast-track": 0, standard: 0, "best-effort": 0 } },
+      { start: "2026-02-01T00:00:00.000Z", end: "2026-03-01T00:00:00.000Z", count: 1, byTier: { "fast-track": 0, standard: 0, "best-effort": 1 } },
+    ]);
+    expect(getPriorityHistogram([])).toEqual([]);
   });
 });
 

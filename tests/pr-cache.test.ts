@@ -23,6 +23,7 @@ function node(number: number): RawPullRequestNode {
     title: `PR ${number}`,
     body: null,
     url: `https://github.com/rapid7/metasploit-framework/pull/${number}`,
+    isDraft: false,
     createdAt: "2026-01-01T00:00:00Z",
     updatedAt: "2026-01-01T00:00:00Z",
     author: { login: "alice", avatarUrl: "" },

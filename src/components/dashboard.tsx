@@ -13,6 +13,7 @@ import {
   readUrlFilterState,
   writeUrlFilterState,
   type CiFilter,
+  type PriorityFilter,
   type QueueDialogId,
   type ReviewFilter,
   type ScopeFilter,
@@ -21,6 +22,7 @@ import {
   type TestingFilter,
 } from "@/lib/dashboard-filters";
 import { testingEnvironmentLabels } from "@/lib/testing-environment";
+import { PRIORITY_RANK, priorityTierLabels } from "@/lib/priority";
 import { vulnerabilitySummary } from "@/lib/vulnerability-summary";
 import type { PullRequest } from "@/lib/types";
 
@@ -58,6 +60,7 @@ export function Dashboard({
   const [scopeFilter, setScopeFilter] = useState<ScopeFilter>("all");
   const [ciFilter, setCiFilter] = useState<CiFilter>("all");
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>("all");
+  const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>("all");
   const [assigneeFilter, setAssigneeFilter] = useState("all");
   const [labelFilter, setLabelFilter] = useState("all");
   const [queueFilter, setQueueFilter] = useState<QueueFilter | null>(null);
@@ -88,6 +91,7 @@ export function Dashboard({
     setScopeFilter(state.scopeFilter);
     setCiFilter(state.ciFilter);
     setReviewFilter(state.reviewFilter);
+    setPriorityFilter(state.priorityFilter);
     setLabelFilter(state.labelFilter);
     setSearchInput(state.search);
     setSortField(state.sortField);
@@ -108,6 +112,7 @@ export function Dashboard({
       scopeFilter,
       ciFilter,
       reviewFilter,
+      priorityFilter,
       labelFilter,
       search: debouncedSearch,
       sortField,
@@ -125,6 +130,7 @@ export function Dashboard({
     scopeFilter,
     ciFilter,
     reviewFilter,
+    priorityFilter,
     labelFilter,
     debouncedSearch,
     sortField,
@@ -153,11 +159,12 @@ export function Dashboard({
       if (scopeFilter === "engineering" && pr.modules.length > 0) return false;
       if (ciFilter !== "all" && pr.ciStatus !== ciFilter) return false;
       if (reviewFilter !== "all" && pr.reviewDecision !== reviewFilter) return false;
+      if (priorityFilter !== "all" && pr.priority !== priorityFilter) return false;
       if (labelFilter !== "all" && !pr.labels.some((label) => label.name === labelFilter)) return false;
       if (query && !pr.title.toLowerCase().includes(query) && !pr.author.toLowerCase().includes(query)) return false;
       return true;
     });
-  }, [pullRequests, queueFilter, oldestCreatedAt, creationInterval, ageInterval, testingFilter, scopeFilter, ciFilter, reviewFilter, labelFilter, debouncedSearch]);
+  }, [pullRequests, queueFilter, oldestCreatedAt, creationInterval, ageInterval, testingFilter, scopeFilter, ciFilter, reviewFilter, priorityFilter, labelFilter, debouncedSearch]);
 
   const selectQueueStat = (filter: QueueFilter, oldest?: number, interval?: CreationInterval, newAgeInterval?: AgeInterval) => {
     setCreationInterval(interval);
@@ -169,6 +176,7 @@ export function Dashboard({
     setScopeFilter("all");
     setCiFilter("all");
     setReviewFilter("all");
+    setPriorityFilter("all");
     setLabelFilter("all");
     setSearchInput("");
   };
@@ -201,6 +209,7 @@ export function Dashboard({
           case "vulnCoverage":
             cmp = vulnerabilitySummary(a.vulnRefs).coverage - vulnerabilitySummary(b.vulnRefs).coverage;
             break;
+          case "priority": cmp = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]; break;
           case "title": cmp = a.title.localeCompare(b.title); break;
           case "author": cmp = a.author.localeCompare(b.author); break;
           case "assignee": cmp = (a.assignees[0]?.login ?? "").localeCompare(b.assignees[0]?.login ?? ""); break;
@@ -285,6 +294,20 @@ export function Dashboard({
       )}
 
       <div className="mb-3 flex flex-wrap items-center gap-3">
+        <Select value={priorityFilter} onValueChange={(value) => setPriorityFilter(value as PriorityFilter)}>
+          <SelectTrigger className="w-[190px]" aria-label="Filter by priority tier">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All priority tiers</SelectItem>
+            {Object.entries(priorityTierLabels).map(([tier, label]) => (
+              <SelectItem key={tier} value={tier}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
         <Select value={scopeFilter} onValueChange={(value) => setScopeFilter(value as ScopeFilter)}>
           <SelectTrigger className="w-[190px]" aria-label="Filter by change scope">
             <SelectValue />

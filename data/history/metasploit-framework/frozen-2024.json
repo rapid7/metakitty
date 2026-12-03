@@ -25212,5 +25212,30 @@
     "mergedBy": "jheysel-r7",
     "mergedAt": "2025-01-08T01:39:58Z",
     "mergedByAvatarUrl": "https://avatars.githubusercontent.com/u/23320005?v=4"
+  },
+  {
+    "number": 19590,
+    "project": "metasploit-framework",
+    "pullRequest": false,
+    "title": "cve_2021_4034_pwnkit_lpe_pkexec: false positive CheckCode::Vulnerable",
+    "url": "https://github.com/rapid7/metasploit-framework/issues/19590",
+    "reporter": "bcoles",
+    "reporterAvatarUrl": "https://avatars.githubusercontent.com/u/434827?u=1fe0601f243e1627c6f738027d2e71b90dad989d&v=4",
+    "labels": [
+      "bug",
+      "not-stale"
+    ],
+    "state": "closed",
+    "createdAt": "2024-10-26T14:33:57Z",
+    "closedAt": "2026-11-27T00:07:46Z",
+    "updatedAt": "2026-11-27T00:07:47Z",
+    "commentCount": 1,
+    "lastCommitAt": null,
+    "lastCommentAt": null,
+    "assignees": [],
+    "mergedBy": null,
+    "mergedAt": null,
+    "mergedByAvatarUrl": null,
+    "reviewDecision": null
   }
 ]

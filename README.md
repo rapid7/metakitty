@@ -49,11 +49,28 @@ without waiting for a full export each time.
 `.cache/github-pull-requests-<repo>.json`. A dropdown next to the page title jumps between repos
 client-side.
 
-- **Queue overview** stat cards: open PR count, average age, assignment coverage, community vs.
-  Rapid7 authorship, module vs. non-module change scope, CI status, review status, and inferred
-  target testing environment — each clickable to filter the table below.
+- **Queue overview** stat cards: open PR count, priority tier, average age, assignment coverage,
+  community vs. Rapid7 authorship, module vs. non-module change scope, CI status, review status,
+  and inferred target testing environment — each clickable to filter the table below.
+- **Priority tier**: every open PR is automatically classified into one of three published tiers,
+  derived from module file paths, PR description text, CVE/KEV enrichment, and the
+  testing-environment classification below — not a label a maintainer sets for this purpose
+  specifically, though an existing "ETR" (Emerging Threat Response) triage label is treated as an
+  explicit fast-track signal when present. **Fast-track (target: ~2 weeks)** covers an ETR label,
+  KEV/in-the-wild CVEs, Linux local-privilege-escalation modules, evasion-engine work, and
+  core-library improvements. **Standard (target: ~4–6 weeks)** covers
+  general new modules, protocol work, and most exploits. **Best-effort (no committed date)**
+  covers low-priority/niche targets (e.g. WordPress-plugin modules, legacy platforms) and is
+  reviewed as capacity allows. The best-effort tier is deliberately published without an SLA date
+  rather than a discouraging fixed number like "3 months": several of the project's strongest
+  contributors started on exactly this kind of low-priority module, and a stated slow date
+  demoralizes new contributors before they get started. Hovering the "Priority" badge on a PR row
+  shows its tier's SLA and the specific evidence behind the classification. See `src/lib/priority.ts`.
+  A PR still marked as a draft on GitHub shows an additional "Draft" badge underneath its priority
+  badge in the same column. The "Priority" stat card's "Histogram" link opens a creation-date
+  breakdown by tier, same as the "Open PRs"/"Average age"/"Assignments" cards.
 - **Pull request table**: sortable by any column, filterable by target environment, change scope,
-  CI status, review decision, assignee, and label, plus free-text search.
+  CI status, review decision, priority tier, assignee, and label, plus free-text search.
 - **CVE/CVSS evidence**: each PR's touched exploit/auxiliary/post modules (and its title/description)
   are scanned for CVE/GHSA references, resolved to a real CVSS score via OSV.dev, the fkie-cad NVD
   mirror, and the NVD REST API, plus a CISA KEV ("known exploited") check. The "CVE severity" column
@@ -62,10 +79,11 @@ client-side.
   `build:fixture` skips it entirely. See `src/lib/vuln/` and the `NVD_API_KEY`/
   `ADVISORY_CACHE_TTL_DAYS` vars in `.env.example`.
 
-Module scope, the testing-environment heuristic, and the CVE scan are all keyed off
-`metasploit-framework`'s `modules/{exploits,auxiliary,post,...}/` layout (see
+Module scope, the testing-environment heuristic, the CVE scan, and priority classification are all
+keyed off `metasploit-framework`'s `modules/{exploits,auxiliary,post,...}/` layout (see
 `src/lib/pull-requests.ts`'s `MODULE_PATH` and `src/lib/testing-environment.ts`), so those
-columns/filters read as empty or "Framework / tooling" on other repos.
+columns/filters read as empty or "Framework / tooling" on other repos — priority classification has
+the same limitation, and defaults to "Standard" when no repo-specific module-path evidence applies.
 
 ## Dashboard (`/`, the landing page)
 

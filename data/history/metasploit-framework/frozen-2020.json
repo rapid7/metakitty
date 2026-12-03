@@ -24202,7 +24202,7 @@
     "state": "closed",
     "createdAt": "2020-04-21T19:37:59Z",
     "closedAt": "2020-06-16T11:51:50Z",
-    "updatedAt": "2020-08-08T21:52:19Z",
+    "updatedAt": "2026-12-03T08:39:59Z",
     "commentCount": 12,
     "lastCommitAt": null,
     "lastCommentAt": null,
@@ -24211,7 +24211,8 @@
     ],
     "mergedBy": "agalway-r7",
     "mergedAt": "2020-06-16T11:51:50Z",
-    "mergedByAvatarUrl": "https://avatars.githubusercontent.com/u/54621924?u=5df58a02703e37d249a0afb5d2c3a3f213307139&v=4"
+    "mergedByAvatarUrl": "https://avatars.githubusercontent.com/u/54621924?u=5df58a02703e37d249a0afb5d2c3a3f213307139&v=4",
+    "reviewDecision": null
   },
   {
     "number": 13304,
