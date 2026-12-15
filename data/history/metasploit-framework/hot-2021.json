@@ -544,13 +544,14 @@
     "state": "open",
     "createdAt": "2021-12-16T06:38:34Z",
     "closedAt": null,
-    "updatedAt": "2022-01-28T02:15:50Z",
-    "commentCount": 3,
+    "updatedAt": "2026-12-14T12:25:01Z",
+    "commentCount": 4,
     "lastCommitAt": null,
     "lastCommentAt": null,
     "assignees": [],
     "mergedBy": null,
     "mergedAt": null,
-    "mergedByAvatarUrl": null
+    "mergedByAvatarUrl": null,
+    "reviewDecision": null
   }
 ]

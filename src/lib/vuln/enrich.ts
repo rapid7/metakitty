@@ -76,6 +76,7 @@ export async function enrichWithVulnerabilityRefs(
     const advisory = await resolveAdvisory(id, advisoryCachePath, config.advisoryTtlMs, config.nvdApiKey);
     const cveCandidate = /^CVE-/i.test(id) ? id : advisory.cveAliases[0];
     const knownExploited = kevSet === null ? null : cveCandidate ? kevSet.has(cveCandidate) : null;
+    const kevDateAdded = knownExploited === true && cveCandidate ? (kevSet?.get(cveCandidate) ?? null) : null;
     resolvedById.set(id, {
       id,
       cveAliases: advisory.cveAliases,
@@ -85,6 +86,8 @@ export async function enrichWithVulnerabilityRefs(
       source: advisory.source,
       status: advisory.status,
       knownExploited,
+      publishedDate: advisory.publishedDate,
+      kevDateAdded,
     });
   }
 

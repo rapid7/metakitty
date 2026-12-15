@@ -22,6 +22,7 @@ const sampleAdvisory: AdvisoryResult = {
   source: "osv",
   status: "scored",
   cveAliases: ["CVE-2026-1234"],
+  publishedDate: null,
 };
 
 describe("advisory cache", () => {

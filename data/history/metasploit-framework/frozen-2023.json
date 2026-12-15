@@ -28476,5 +28476,29 @@
     "mergedBy": "jheysel-r7",
     "mergedAt": "2024-01-23T20:01:13Z",
     "mergedByAvatarUrl": "https://avatars.githubusercontent.com/u/23320005?v=4"
+  },
+  {
+    "number": 18087,
+    "project": "metasploit-framework",
+    "pullRequest": false,
+    "title": "documentation/modules/post/windows/gather/hashdump: Missing overview section",
+    "url": "https://github.com/rapid7/metasploit-framework/issues/18087",
+    "reporter": "bcoles",
+    "reporterAvatarUrl": "https://avatars.githubusercontent.com/u/434827?u=1fe0601f243e1627c6f738027d2e71b90dad989d&v=4",
+    "labels": [
+      "suggestion-docs"
+    ],
+    "state": "closed",
+    "createdAt": "2023-06-11T14:10:23Z",
+    "closedAt": "2026-12-15T12:39:50Z",
+    "updatedAt": "2026-12-15T12:39:50Z",
+    "commentCount": 1,
+    "lastCommitAt": null,
+    "lastCommentAt": null,
+    "assignees": [],
+    "mergedBy": null,
+    "mergedAt": null,
+    "mergedByAvatarUrl": null,
+    "reviewDecision": null
   }
 ]

@@ -26,10 +26,11 @@ export const priorityTierSla: Record<PriorityTier, string> = {
 };
 
 export const priorityTierDescriptions: Record<PriorityTier, string> = {
-  expedited: "An ETR label or a CVE listed in CISA's Known Exploited Vulnerabilities (KEV) catalog — actively exploited in the wild.",
+  expedited:
+    "An ETR label, or a CVE added to CISA's Known Exploited Vulnerabilities (KEV) catalog within the last 3 years — actively exploited in the wild.",
   "fast-track": "Linux local privilege escalation, evasion-engine work, or core-library improvements.",
   standard: "General new modules, protocol work, and most exploits.",
-  "best-effort": "Low-priority/niche targets, e.g. WordPress-plugin modules or legacy platforms.",
+  "best-effort": "Low-priority/niche targets (e.g. WordPress-plugin modules, legacy platforms), or a PR whose only CVE evidence is more than 3 years old.",
 };
 
 export const PRIORITY_RANK: Record<PriorityTier, number> = Object.fromEntries(
@@ -48,10 +49,23 @@ const CORE_LIBRARY_PATH = /^(?:spec\/)?lib\/(?:msf\/(?:core|base)|rex)\//i;
 const CORE_LIBRARY_EXCLUDED_PATH = /^(?:spec\/)?lib\/(?:msf\/core\/(?:rpc|mcp)|rex\/ui)\//i;
 const EVASION_LIBRARY_PATH = /^(?:spec\/)?lib\/msf\/core\/evasion\//i;
 
+// Shared "this is dated enough to carry less weight" window, applied to two different dates:
+// a CVE's disclosure date (publishedDate, see hasOnlyStaleCveEvidence) and the date CISA added a
+// CVE to the KEV catalog (kevDateAdded, see isStaleKevListing). An unknown date is never treated
+// as old in either case — missing data shouldn't demote evidence we can't actually evaluate.
+const STALE_EVIDENCE_THRESHOLD_MS = 3 * 365 * 86_400_000;
+
 // Rapid7's own "Emerging Threat Response" triage label, applied by maintainers to PRs tied to an
 // actively/newsworthy-exploited vulnerability — an explicit signal, not a heuristic guess, so it's
 // checked first and wins over every other signal.
 const ETR_LABEL = "etr";
+
+// KEV membership alone isn't "this just became dangerous" — a CVE can sit in the catalog for
+// years after being added. Only let it force `expedited` while the *listing itself* is recent;
+// an old KEV entry on an old CVE instead falls through to hasOnlyStaleCveEvidence below.
+function isStaleKevListing(ref: VulnerabilityRef, now: number): boolean {
+  return ref.kevDateAdded !== null && now - Date.parse(ref.kevDateAdded) > STALE_EVIDENCE_THRESHOLD_MS;
+}
 
 /**
  * Classifies the PR's published priority tier from its GitHub labels, module paths, description
@@ -64,7 +78,8 @@ export function classifyPriority(
   filePaths: string[] | null,
   _description: string | null | undefined,
   vulnRefs: VulnerabilityRef[],
-  labels: Label[] = []
+  labels: Label[] = [],
+  now: number = Date.now()
 ): { priority: PriorityTier; priorityReason: string } {
   const paths = filePaths ?? [];
   const moduleIds = paths.map(moduleId).filter((id): id is string => id !== null);
@@ -72,7 +87,7 @@ export function classifyPriority(
   if (labels.some((label) => label.name.toLowerCase() === ETR_LABEL)) {
     return { priority: "expedited", priorityReason: "Labeled ETR (Rapid7's Emerging Threat Response triage)." };
   }
-  if (vulnRefs.some((ref) => ref.knownExploited === true)) {
+  if (vulnRefs.some((ref) => ref.knownExploited === true && !isStaleKevListing(ref, now))) {
     return { priority: "expedited", priorityReason: "References a CVE listed in CISA's Known Exploited Vulnerabilities (KEV) catalog." };
   }
   if (moduleIds.some((id) => /^exploits\/linux\/local\//.test(id))) {
@@ -90,6 +105,17 @@ export function classifyPriority(
   }
   if (paths.some((path) => LEGACY_PLATFORM_KEYWORDS.some((keyword) => path.toLowerCase().includes(keyword)))) {
     return { priority: "best-effort", priorityReason: "Targets a legacy/end-of-life platform." };
+  }
+
+  const hasOnlyStaleCveEvidence =
+    vulnRefs.length > 0 &&
+    vulnRefs.every((ref) => ref.publishedDate !== null && now - Date.parse(ref.publishedDate) > STALE_EVIDENCE_THRESHOLD_MS);
+  if (hasOnlyStaleCveEvidence) {
+    return {
+      priority: "best-effort",
+      priorityReason:
+        "Only references CVE(s) disclosed more than 3 years ago, with no stronger evidence (ETR, a recently-added KEV listing, LPE, evasion, or core-library).",
+    };
   }
 
   return {

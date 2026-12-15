@@ -24845,5 +24845,32 @@
     "mergedAt": null,
     "mergedByAvatarUrl": null,
     "reviewDecision": null
+  },
+  {
+    "number": 20453,
+    "project": "metasploit-framework",
+    "pullRequest": false,
+    "title": "Certutil fetch payload creation method references non-existent option",
+    "url": "https://github.com/rapid7/metasploit-framework/issues/20453",
+    "reporter": "bwatters-r7",
+    "reporterAvatarUrl": "https://avatars.githubusercontent.com/u/17987018?u=562c1b6600d722e45a20f2202dddeb2d6db1f091&v=4",
+    "labels": [
+      "bug",
+      "not-stale"
+    ],
+    "state": "closed",
+    "createdAt": "2025-08-05T20:42:53Z",
+    "closedAt": "2026-12-03T18:57:59Z",
+    "updatedAt": "2026-12-03T18:57:59Z",
+    "commentCount": 2,
+    "lastCommitAt": null,
+    "lastCommentAt": null,
+    "assignees": [
+      "bwatters-r7"
+    ],
+    "mergedBy": null,
+    "mergedAt": null,
+    "mergedByAvatarUrl": null,
+    "reviewDecision": null
   }
 ]

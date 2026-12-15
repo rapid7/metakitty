@@ -39,6 +39,10 @@ export interface VulnerabilityRef {
   status: "scored" | "no_score" | "not_found" | "lookup_failed";
   /** null when the CISA KEV feed couldn't be loaded at all, not just "not in it" */
   knownExploited: boolean | null;
+  /** ISO 8601 disclosure date, null when no source returned one. */
+  publishedDate: string | null;
+  /** Date CISA added this CVE to the KEV catalog (not its disclosure date); null unless knownExploited is true. */
+  kevDateAdded: string | null;
 }
 
 /** A single open pull request, trimmed to the fields the static dashboard renders. */
