@@ -38111,5 +38111,32 @@
     "mergedAt": null,
     "mergedByAvatarUrl": null,
     "reviewDecision": null
+  },
+  {
+    "number": 12440,
+    "project": "metasploit-framework",
+    "pullRequest": false,
+    "title": "OSX Terminal savedState File Post Module",
+    "url": "https://github.com/rapid7/metasploit-framework/issues/12440",
+    "reporter": "h00die",
+    "reporterAvatarUrl": "https://avatars.githubusercontent.com/u/752491?u=2bcdcc9b6d61eb11c57a93dfaf021cf2201eb11d&v=4",
+    "labels": [
+      "osx",
+      "suggestion-module"
+    ],
+    "state": "closed",
+    "createdAt": "2019-10-10T01:19:44Z",
+    "closedAt": "2026-12-08T20:26:40Z",
+    "updatedAt": "2026-12-08T20:26:40Z",
+    "commentCount": 3,
+    "lastCommitAt": null,
+    "lastCommentAt": null,
+    "assignees": [
+      "h00die"
+    ],
+    "mergedBy": null,
+    "mergedAt": null,
+    "mergedByAvatarUrl": null,
+    "reviewDecision": null
   }
 ]

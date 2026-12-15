@@ -336,5 +336,30 @@
     "mergedBy": "dledda-r7",
     "mergedAt": "2025-10-02T16:26:49Z",
     "mergedByAvatarUrl": "https://avatars.githubusercontent.com/u/171709318?u=1b95174056ba711e53816c46bc793466b258cd0d&v=4"
+  },
+  {
+    "number": 287,
+    "project": "mettle",
+    "pullRequest": true,
+    "title": "Adds migrate command for Linux x64/x86",
+    "url": "https://github.com/rapid7/mettle/pull/287",
+    "reporter": "msutovsky-r7",
+    "reporterAvatarUrl": "https://avatars.githubusercontent.com/u/190406428?v=4",
+    "labels": [],
+    "state": "closed",
+    "createdAt": "2025-10-23T09:43:35Z",
+    "closedAt": "2026-12-15T00:41:55Z",
+    "updatedAt": "2026-12-15T00:41:55Z",
+    "commentCount": 1,
+    "lastCommitAt": null,
+    "lastCommentAt": null,
+    "assignees": [
+      "bwatters-r7",
+      "dledda-r7"
+    ],
+    "mergedBy": null,
+    "mergedAt": null,
+    "mergedByAvatarUrl": null,
+    "reviewDecision": null
   }
 ]

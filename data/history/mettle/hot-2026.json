@@ -243,5 +243,27 @@
     "mergedAt": "2026-12-01T23:09:22Z",
     "mergedByAvatarUrl": "https://avatars.githubusercontent.com/u/60357436?v=4",
     "reviewDecision": null
+  },
+  {
+    "number": 301,
+    "project": "mettle",
+    "pullRequest": true,
+    "title": "Add Linux inject/migrate",
+    "url": "https://github.com/rapid7/mettle/pull/301",
+    "reporter": "bwatters-r7",
+    "reporterAvatarUrl": "https://avatars.githubusercontent.com/u/17987018?u=562c1b6600d722e45a20f2202dddeb2d6db1f091&v=4",
+    "labels": [],
+    "state": "open",
+    "createdAt": "2026-12-15T00:39:35Z",
+    "closedAt": null,
+    "updatedAt": "2026-12-15T00:39:35Z",
+    "commentCount": 0,
+    "lastCommitAt": "2026-12-15T00:35:50Z",
+    "lastCommentAt": null,
+    "assignees": [],
+    "mergedBy": null,
+    "mergedAt": null,
+    "mergedByAvatarUrl": null,
+    "reviewDecision": "none"
   }
 ]

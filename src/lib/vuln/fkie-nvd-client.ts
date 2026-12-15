@@ -10,7 +10,12 @@ function buildFkieUrl(cveId: string): string | null {
   return `https://raw.githubusercontent.com/fkie-cad/nvd-json-data-feeds/main/CVE-${year}/CVE-${year}-${bucket}/CVE-${year}-${num}.json`;
 }
 
-export async function fetchFkieNvdCve(cveId: string): Promise<CvssMetric | null> {
+export interface FkieNvdCve {
+  metric: CvssMetric | null;
+  publishedDate: string | null;
+}
+
+export async function fetchFkieNvdCve(cveId: string): Promise<FkieNvdCve | null> {
   const url = buildFkieUrl(cveId);
   if (!url) return null;
 
@@ -18,8 +23,8 @@ export async function fetchFkieNvdCve(cveId: string): Promise<CvssMetric | null>
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`fkie-cad NVD mirror error: ${response.status} ${response.statusText}`);
 
-  const data = (await response.json()) as { metrics?: unknown };
-  return extractBestCvssMetric(data.metrics);
+  const data = (await response.json()) as { metrics?: unknown; published?: string };
+  return { metric: extractBestCvssMetric(data.metrics), publishedDate: typeof data.published === "string" ? data.published : null };
 }
 
 /** Looks up a CVE's NVD-classified CWE id(s) via the same mirror {@link fetchFkieNvdCve} uses. Returns [] (not null) on a 404 — "no CWE found" and "no record found" are the same outcome for a histogram. */

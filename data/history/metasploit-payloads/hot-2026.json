@@ -814,5 +814,27 @@
     "mergedBy": "bwatters-r7",
     "mergedAt": "2026-11-10T22:45:52Z",
     "mergedByAvatarUrl": "https://avatars.githubusercontent.com/u/17987018?u=562c1b6600d722e45a20f2202dddeb2d6db1f091&v=4"
+  },
+  {
+    "number": 827,
+    "project": "metasploit-payloads",
+    "pullRequest": false,
+    "title": "Windows Meterpreter / Framework EXITFUNC_ mismatch causing unexpected ExitProcess",
+    "url": "https://github.com/rapid7/metasploit-payloads/issues/827",
+    "reporter": "sfewer-r7",
+    "reporterAvatarUrl": "https://avatars.githubusercontent.com/u/122022313?u=f52d9d3dd72c1a2c3d8ebb15de11fbea576daa81&v=4",
+    "labels": [],
+    "state": "open",
+    "createdAt": "2026-12-11T13:07:42Z",
+    "closedAt": null,
+    "updatedAt": "2026-12-11T13:08:56Z",
+    "commentCount": 0,
+    "lastCommitAt": null,
+    "lastCommentAt": null,
+    "assignees": [],
+    "mergedBy": null,
+    "mergedAt": null,
+    "mergedByAvatarUrl": null,
+    "reviewDecision": null
   }
 ]

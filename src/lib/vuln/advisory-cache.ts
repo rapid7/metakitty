@@ -7,6 +7,7 @@ export interface AdvisoryResult {
   source: "osv" | "fkie-nvd-mirror" | "nvd" | null;
   status: "scored" | "no_score" | "not_found" | "lookup_failed";
   cveAliases: string[];
+  publishedDate: string | null;
 }
 
 interface AdvisoryCacheEntry extends AdvisoryResult {
