@@ -19,3 +19,20 @@ export function getLandedModuleCommits(commits: RawModuleCommit[], limit = 6): L
       date: commit.commit.author.date,
     }));
 }
+
+export interface LegacyLandedModuleCommit {
+  message: string;
+  html_url: string;
+  date: string;
+  author: { login: string; html_url: string };
+}
+
+/** Serializes to the pre-rewrite `html_url`/nested `author` shape that metasploit-website's templates (the published `commits_modules.json` feed's only known consumer) expect. */
+export function toLegacyLandedModuleCommit(commit: LandedModuleCommit): LegacyLandedModuleCommit {
+  return {
+    message: commit.message,
+    html_url: commit.htmlUrl,
+    date: commit.date,
+    author: { login: commit.author, html_url: `https://github.com/${commit.author}` },
+  };
+}

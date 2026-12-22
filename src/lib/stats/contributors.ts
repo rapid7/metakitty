@@ -48,3 +48,15 @@ export function topContributorInfos(counts: Map<string, number>, profilesByLogin
 export function toMergedByCount(info: ContributorInfo): MergedByCount {
   return { login: info.login, count: info.contributions, avatarUrl: info.avatarUrl };
 }
+
+export interface LegacyContributorInfo {
+  login: string;
+  name: string | null;
+  avatar_url: string;
+  html_url: string;
+}
+
+/** Serializes to the pre-rewrite `avatar_url`/`html_url` shape that metasploit-website's templates (the published `contributors_*.json` feeds' only known consumer) expect. */
+export function toLegacyContributorInfo(info: ContributorInfo): LegacyContributorInfo {
+  return { login: info.login, name: info.name, avatar_url: info.avatarUrl, html_url: info.htmlUrl };
+}

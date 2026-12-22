@@ -79,10 +79,10 @@ describe("next build (static export) against fixture data", () => {
     expect(commitsModules).toEqual(expect.arrayContaining([expect.objectContaining({ message: expect.stringContaining("Land #") })]));
 
     const commitsMerged = JSON.parse(readFileSync(resolve(rootDir, "out/commits_merged.json"), "utf8"));
-    expect(commitsMerged).toEqual(expect.arrayContaining([expect.objectContaining({ project: "rex" })]));
+    expect(commitsMerged).toEqual(expect.arrayContaining([expect.objectContaining({ title: "Improve rex-socket read performance" })]));
 
     const issuesNewbie = JSON.parse(readFileSync(resolve(rootDir, "out/issues_newbie.json"), "utf8"));
-    expect(issuesNewbie).toEqual(expect.arrayContaining([expect.objectContaining({ project: "metasploit-framework" })]));
+    expect(issuesNewbie).toEqual(expect.arrayContaining([expect.objectContaining({ title: "Add newbie-friendly cleanup task for stale branches" })]));
 
     for (const file of ["contributors_all.json", "contributors_year.json"]) {
       expect(existsSync(resolve(rootDir, "out", file))).toBe(true);

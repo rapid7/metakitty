@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getRecentlyMergedPrs } from "../src/lib/stats/commits-merged";
+import { getRecentlyMergedPrs, toLegacyMergedPr } from "../src/lib/stats/commits-merged";
 import { historicalIssue } from "./helpers";
 
 describe("getRecentlyMergedPrs", () => {
@@ -25,5 +25,18 @@ describe("getRecentlyMergedPrs", () => {
       historicalIssue({ number: index, pullRequest: true, closedAt: "2026-10-23T00:00:00Z" })
     );
     expect(getRecentlyMergedPrs(issues, 3, now)).toHaveLength(3);
+  });
+});
+
+describe("toLegacyMergedPr", () => {
+  it("nests author into a user object and turns labels into {name} objects, matching the shape metasploit-website expects", () => {
+    expect(
+      toLegacyMergedPr({ number: 1, title: "Fix thing", author: "alice", url: "https://github.com/rapid7/metasploit-framework/pull/1", project: "metasploit-framework", labels: ["bug", "module"], closedAt: "2026-10-23T00:00:00Z" })
+    ).toEqual({
+      title: "Fix thing",
+      html_url: "https://github.com/rapid7/metasploit-framework/pull/1",
+      labels: [{ name: "bug" }, { name: "module" }],
+      user: { login: "alice", html_url: "https://github.com/alice" },
+    });
   });
 });
