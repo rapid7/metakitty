@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregateContributors, countLogins, topContributorInfos } from "../src/lib/stats/contributors";
+import { aggregateContributors, countLogins, toLegacyContributorInfo, topContributorInfos } from "../src/lib/stats/contributors";
 import type { GitHubUserProfile } from "../src/lib/stats/contributors-client";
 
 describe("countLogins", () => {
@@ -42,5 +42,16 @@ describe("topContributorInfos", () => {
     const counts = new Map(Array.from({ length: 5 }, (_, i) => [`user${i}`, i] as const));
     const profiles = new Map(Array.from({ length: 5 }, (_, i) => [`user${i}`, profile(`user${i}`)] as const));
     expect(topContributorInfos(counts, profiles, 2)).toHaveLength(2);
+  });
+});
+
+describe("toLegacyContributorInfo", () => {
+  it("renames avatarUrl/htmlUrl back to the avatar_url/html_url shape metasploit-website expects", () => {
+    expect(toLegacyContributorInfo({ login: "alice", name: "Alice", avatarUrl: "https://a/alice", htmlUrl: "https://github.com/alice", contributions: 10 })).toEqual({
+      login: "alice",
+      name: "Alice",
+      avatar_url: "https://a/alice",
+      html_url: "https://github.com/alice",
+    });
   });
 });
